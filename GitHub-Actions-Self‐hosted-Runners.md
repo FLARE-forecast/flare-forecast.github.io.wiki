@@ -51,6 +51,38 @@ tar xzf ./actions-runner-linux-x64-2.307.1.tar.gz
 ./run.sh
 ```
 
+### Execute Runners
+
+Add runner executable to `crontab` for starting the runners after system reboot.
+
+0- Edit crontab:
+
+```
+crontab -e
+```
+
+1- Add runner command:
+
+```
+@reboot /home/ubuntu/actions-runner/run.sh
+```
+
+
+### Disk Space Cleaning and Garbage Collection
+
+There may be unnecessary Docker images stored on the host taking up a large portion of the disk space. We should delete them periodically:
+
+```
+docker image prune
+```
+
+If we want it to happen automatically, we can add it to `crontab`. For instance:
+
+```
+00 00 01 * * /usr/bin/docker image prune
+```
+
+
 ### Using your self-hosted runner
 
 Use this YAML in your workflow file for each job
