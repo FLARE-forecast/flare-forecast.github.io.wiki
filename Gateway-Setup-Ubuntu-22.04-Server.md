@@ -6,7 +6,7 @@ We're storing scripts/configuration for edge gateways in the [miscellaneous](htt
 
 We're storing an encrypted [pwsafe](https://pwsafe.org/)-compatible file with various keys/configuration files in a private [Google drive folder](https://drive.google.com/drive/folders/1sSO4UIZR0fnqKW-99Tr79nsCv9WY4aa6)
 
-## Operating System
+## Operating System Installation - Fitlet2
 
 Ubuntu Server 22.04 (64-bit)
 
@@ -64,6 +64,10 @@ Boot Option #6 Network.
 ### Bios Update
 
 **Optional - when in doubt, do not try this!** if you need to update the BIOS, information is available [here](http://www.fit-pc.com/wiki/index.php?title=Fitlet2:_BIOS_Update).
+
+## Operating System Installation - Fitlet3
+
+TBD
 
 ## Access via SSH
 
