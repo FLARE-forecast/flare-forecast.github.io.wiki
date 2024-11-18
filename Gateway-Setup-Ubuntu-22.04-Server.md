@@ -486,6 +486,8 @@ network:
 
 **Note 2: **The exact USB modem network interface name may be different. It should start with `enx`. Run `ip a` to find it from the list of interfaces. Even if you don't have any USB modem connected to the gateway, you still should add the above interfaces to the config file in case you attach a USB modem in the future.
 
+**Note 3: **For issues with pasting in Vi, type `:set paste` to keep indentation from copied material.
+
 3- Apply the changes.
 
 ```
