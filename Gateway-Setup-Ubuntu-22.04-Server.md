@@ -482,7 +482,7 @@ network:
       optional: true
   version: 2
 ```
-**Note 1: **The name of one of the network interfaces may be either `enp1s0` or `enp2s0` of Fitlet2 devices.
+**Note 1: **The name of one of the network interfaces may be either `enp1s0` or `enp2s0` of Fitlet2/3 devices.
 
 **Note 2: **The exact USB modem network interface name may be different. It should start with `enx`. Run `ip a` to find it from the list of interfaces. Even if you don't have any USB modem connected to the gateway, you still should add the above interfaces to the config file in case you attach a USB modem in the future.
 
@@ -496,7 +496,7 @@ sudo netplan apply
 
 ## Configure Ethernet interface for data logger connection and field maintenance
 
-This example assumes we're configuring the Ethernet port that is right next to the power supply cable on the Fitlet2 (with name eno1) and we'll give it private address 10.10.1.2/24. To connect your laptop to it via Ethernet, manually configure your laptop's Ethernet interface with address 10.10.1.3/24 (i.e. subnet mask 255.255.255.0). The data logger IP address is 10.10.1.1/24.
+This example assumes we're configuring the Ethernet port that is right next to the power supply cable on the Fitlet2 (with name eno1) and we'll give it private address 10.10.1.2/24 (for Fitlet3 devices, the eno1 Ethernet port is the one furthest away from the edge of the device). To connect your laptop to it via Ethernet, manually configure your laptop's Ethernet interface with address 10.10.1.3/24 (i.e. subnet mask 255.255.255.0). The data logger IP address is 10.10.1.1/24. NOTE: Change that private address to the ip address you used to login via SSH!!!
 
 ```
 sudo vi /etc/netplan/99_config.yaml
