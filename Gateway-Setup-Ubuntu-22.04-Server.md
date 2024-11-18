@@ -122,7 +122,7 @@ Boot Option #6 Network.
 
 ### Bios Update
 
-**Optional - when in doubt, do not try this!** if you need to update the BIOS, information is available [here](http://www.fit-pc.com/wiki/index.php?title=Fitlet2:_BIOS_Update).
+**Optional - when in doubt, do not try this!** if you need to update the BIOS, information is available [here](https://www.fit-pc.com/wiki/index.php?title=Fitlet3:_BIOS_Update).
 
 ## Access via SSH
 
