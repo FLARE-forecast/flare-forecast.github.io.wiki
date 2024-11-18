@@ -496,9 +496,7 @@ sudo netplan apply
 
 ## Configure Ethernet interface for data logger connection and field maintenance
 
-This example assumes we're configuring the Ethernet port that is right next to the power supply cable on the Fitlet2 (with name eno1) and we'll give it private address 10.10.1.2/24 (for Fitlet3 devices, the eno1 Ethernet port is the one furthest away from the edge of the device). To connect your laptop to it via Ethernet, manually configure your laptop's Ethernet interface with address 10.10.1.3/24 (i.e. subnet mask 255.255.255.0). The data logger IP address is 10.10.1.1/24. 
-
-###### NOTE: May be opposite??? eno ports 1 and 2 should be switched?
+This example assumes we're configuring the Ethernet port that is right next to the power supply cable on the Fitlet2 (with name eno1) and we'll give it private address 10.10.1.2/24 (for Fitlet3, we will use the Ethernet port that is closest to the edge of the Fitlet3 (with name eno2)). To connect your laptop to it via Ethernet, manually configure your laptop's Ethernet interface with address 10.10.1.3/24 (i.e. subnet mask 255.255.255.0). The data logger IP address is 10.10.1.1/24. 
 
 ```
 sudo vi /etc/netplan/99_config.yaml
