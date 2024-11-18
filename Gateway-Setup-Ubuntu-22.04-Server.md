@@ -395,7 +395,7 @@ systemctl status vsftpd.service
 Test FTP service:
 
 ```
-FTP localhost
+ftp localhost
 ```
 
 Check FTP logs:
