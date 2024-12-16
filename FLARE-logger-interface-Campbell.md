@@ -1,12 +1,12 @@
-## Documentation for Campbell CR300 Datalogger setup with Fitlet3 (NEW)
+# Documentation for Campbell CR300 Datalogger setup with Fitlet3 (NEW)
 
-### Overview of functionality
+## Overview of functionality
 - Programming of Campbell CR300 Series Dataloggers via RS-232 or wired ethernet connection.
 - Communication with Fitlet3 via FTP over wired ethernet connection. 
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
 
-### Software Setup (Windows Machines Only)
-#### Downloading PC400 Datalogger Support Software 
+## Software Setup (Windows Machines Only)
+### Downloading PC400 Datalogger Support Software 
 1. [Create account/sign in with Campbell Scientific](https://www.campbellsci.com/login)  
 2. [Download PC400 software](https://www.campbellsci.com/pc400)
 3. Must get a CD key from an email from Campbell Scientific before the next step.
@@ -14,8 +14,8 @@
 5. Agree to terms and conditions, input key and company name, click next until finish. 
 6. Open the PC400 application.
 
-#### Connecting Datalogger to computer 
-##### Setting up IP address of Datalogger, via RS-232
+### Connecting Datalogger to computer 
+#### Setting up IP address of Datalogger, via RS-232
 1. Connect Datalogger to computer with an RS-232 cable.
 2. In the top toolbar, select Tools -> Device Configuration Utility.
 3. In the pop-up window, in the Device Type scrolling menu, select Datalogger -> CR300 Series
@@ -26,9 +26,10 @@
 - IP Address: 10.10.1.1
 - Subnet Mask: 255.255.255.0
 - IP Gateway: 10.10.1.2
+8. Click Apply.
 
 
-##### via wired Ethernet:
+#### via wired Ethernet:
 1. Open the Settings application on your windows machine
 2. Navigate to Network & Internet -> Ethernet -> click the Identifying... option with No Internet
 3. Under IP settings/IP assignment, click Edit
@@ -55,12 +56,12 @@
 - Make sure connection has been established.
 - Finish
 
-##### via RS-232:
+#### via RS-232:
 
-#### Setting up Datalogger IP port
+### Setting up Datalogger IP port
 
 
-#### Downloading test program to datalogger
+### Downloading test program to datalogger
 6. Open the PC400 application.
 7. Click the Blue Pencil in the top tool bar.
 8. Delete all text in the text editor, then copy and paste the following into the editor:
