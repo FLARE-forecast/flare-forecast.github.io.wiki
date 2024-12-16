@@ -5,14 +5,38 @@
 - Communication with Fitlet3 via FTP over wired ethernet connection. 
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
 
-### Software Setup
-#### Downloading PC400 Datalogger Support Software (Windows Machines Only)
+### Software Setup (Windows Machines Only)
+#### Downloading PC400 Datalogger Support Software 
 1. [Create account/sign in with Campbell Scientific](https://www.campbellsci.com/login)  
 2. [Download PC400 software](https://www.campbellsci.com/pc400)
 3. Must get a CD key from an email from Campbell Scientific before the next step.
 4. Run the PC400_4.8.exe file.
 5. Agree to terms and conditions, input key and company name, click next until finish. 
-6. Open PC400 program.
+
+#### Connecting Datalogger to computer 
+###### via wired Ethernet:
+1. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard
+2. Introduction:
+- Next
+3. Communication Setup:
+- Select the CR300Series Option from the scrolling menu, Next
+- IP Port, Next
+- Click the magnifying glass icon next to the search bar -> in the pop-up window, click Add Selected, Next
+4. Datalogger Settings:
+- Next for all (keep defaults)
+5. Communication Test
+- Select Yes
+- Next
+- Make sure connection has been established.
+- Finish
+
+###### via RS-232:
+
+#### Setting up Datalogger IP port
+
+
+#### Downloading test program to datalogger
+6. Open the PC400 application.
 7. Click the Blue Pencil in the top tool bar.
 8. Delete all text in the text editor, then copy and paste the following into the editor:
 ```
@@ -44,6 +68,7 @@ Do
   Loop
 EndProg
 ```
+
 
 
 
