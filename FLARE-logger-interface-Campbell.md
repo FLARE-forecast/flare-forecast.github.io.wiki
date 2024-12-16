@@ -16,7 +16,33 @@
 7. Click the Blue Pencil in the top tool bar.
 8. Delete all text in the text editor, then copy and paste the following into the editor:
 ```
-vlah
+'Declare Private Variables
+Public LoggerTemp, BattV
+Public FTPResult
+
+'Define Data Tables.
+DataTable (FTPTest,1,-1) 'Set table size to -1 to autoallocate.
+  DataInterval (0,15,Sec,10)
+  Minimum (1,BattV,FP2,False,False)
+  Sample (1,LoggerTemp,FP2)
+EndTable
+
+'Main Program
+BeginProg
+  Scan (1,Sec,0,0)
+    PanelTemp (LoggerTemp,400)'used to be 250
+    Battery (BattV)
+    CallTable FTPTest
+NextScan
+    
+SlowSequence
+Do
+  Delay(1,10,Sec)
+  'Create file named FTP_Tutorial_1.csv and append data to the file every
+  '5 minutes; for 1 minute intervals change from 9, 0, 5 to 9, 0, 1
+  FTPResult=FTPClient ("10.10.1.2", "ftpuser", "whatif12Q", "FTPTest", "/data/datalogger-data/FTP_Tutorial_1.csv", 9, 0, 5, Min, -1008)
+  Loop
+EndProg
 ```
 
 
