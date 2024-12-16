@@ -7,7 +7,7 @@
 
 ### Software Setup
 #### Downloading PC400 Datalogger Support Software
-1. (Create account with Campbell Scientific)[https://www.campbellsci.com/login]
+1. [Create account with Campbell Scientific](https://www.campbellsci.com/login)
 
 
 
