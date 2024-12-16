@@ -14,7 +14,9 @@
 5. Agree to terms and conditions, input key and company name, click next until finish. 
 
 #### Connecting Datalogger to computer 
-###### via wired Ethernet:
+##### via wired Ethernet:
+
+
 1. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard
 2. Introduction:
 - Next
@@ -30,7 +32,7 @@
 - Make sure connection has been established.
 - Finish
 
-###### via RS-232:
+##### via RS-232:
 
 #### Setting up Datalogger IP port
 
