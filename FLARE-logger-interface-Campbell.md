@@ -1,3 +1,18 @@
+## Documentation for Campbell CR300 Datalogger setup with Fitlet3 (NEW):
+
+### Overview of functionality
+- Programming of Campbell CR300 Series Dataloggers via RS-232 or wired ethernet connection.
+- Communication with Fitlet3 via FTP over wired ethernet connection. 
+- All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
+
+### Software Setup
+
+
+
+
+
+
+
 ## Documentation for FLARE-logger-interface-Campbell container
 
 ### Overview of container functionality
