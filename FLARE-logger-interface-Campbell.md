@@ -6,6 +6,8 @@
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
 
 ### Software Setup
+#### Downloading PC400 Datalogger Support Software
+1. (Create account with Campbell Scientific)[https://www.campbellsci.com/login]
 
 
 
