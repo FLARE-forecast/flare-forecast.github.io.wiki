@@ -11,7 +11,7 @@
 2. [Download PC400 software](https://www.campbellsci.com/pc400)
 3. Must get a CD key from an email from Campbell Scientific before the next step.
 4. Run the PC400_4.8.exe file.
-5. Agree to terms and conditions, input key and company name, click next until finish. 
+5. Agree to terms and conditions, input key and company name, click next and finish for rest of options. 
 6. Open the PC400 application.
 
 ### Connecting Datalogger to computer 
