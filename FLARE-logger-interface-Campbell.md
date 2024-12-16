@@ -12,9 +12,32 @@
 3. Must get a CD key from an email from Campbell Scientific before the next step.
 4. Run the PC400_4.8.exe file.
 5. Agree to terms and conditions, input key and company name, click next until finish. 
+6. Open the PC400 application.
 
 #### Connecting Datalogger to computer 
+##### Setting up IP address of Datalogger, via RS-232
+1. Connect Datalogger to computer with an RS-232 cable.
+2. In the top toolbar, select Tools -> Device Configuration Utility.
+3. In the pop-up window, in the Device Type scrolling menu, select Datalogger -> CR300 Series
+4. Under Connection Type, select Direct
+5. Under Communication Port, select the COM port that the datalogger is connected to. 
+6. Click Connect, then Ok.
+7. Navigate to Deployment -> Ethernet, then input the following settings:
+- IP Address: 10.10.1.1
+- Subnet Mask: 255.255.255.0
+- IP Gateway: 10.10.1.2
+
+
 ##### via wired Ethernet:
+1. Open the Settings application on your windows machine
+2. Navigate to Network & Internet -> Ethernet -> click the Identifying... option with No Internet
+3. Under IP settings/IP assignment, click Edit
+4. Select Manual, toggle IPv4 to On
+- IP address: 10.10.1.0
+- Subnet prefix length: 24
+- Gateway: 10.10.1.1
+5. Click Save
+
 
 
 1. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard
