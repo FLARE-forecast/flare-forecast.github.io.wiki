@@ -6,8 +6,19 @@
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
 
 ### Software Setup
-#### Downloading PC400 Datalogger Support Software
-1. [Create account with Campbell Scientific](https://www.campbellsci.com/login)
+#### Downloading PC400 Datalogger Support Software (Windows Machines Only)
+1. [Create account/sign in with Campbell Scientific](https://www.campbellsci.com/login)  
+2. [Download PC400 software](https://www.campbellsci.com/pc400)
+3. Must get a CD key from an email from Campbell Scientific before the next step.
+4. Run the PC400_4.8.exe file.
+5. Agree to terms and conditions, input key and company name, click next until finish. 
+6. Open PC400 program.
+7. Click the Blue Pencil in the top tool bar.
+8. Delete all text in the text editor, then copy and paste the following into the editor:
+```
+vlah
+```
+
 
 
 
