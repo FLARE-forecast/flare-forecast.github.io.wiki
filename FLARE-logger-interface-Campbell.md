@@ -51,7 +51,7 @@
 - Select Yes
 - Next
 - Make sure connection has been established
-- Finish
+- Finish (keep connection open)
 
 ### Connecting to the datalogger via RS-232:
 1. In the PC400 application:
@@ -69,7 +69,7 @@
 - Select Yes
 - Next
 - Make sure connection has been established
-- Finish
+- Finish (keep connection open)
 
 ### Downloading the test program to the datalogger
 1. In the PC400 application:
@@ -104,9 +104,18 @@ Do
   Loop
 EndProg
 ```
-4. 
-
-
+4. Under the top tool bar, select the 4th icon (save icon with green arrow), which is the Compile, Save, and Send icon.
+5. After compilation and transmission is complete, disconnect the datalogger from the computer, and connect it to the Fitlet using an ethernet cable.
+6. ssh into the Fitlet, and run the command 
+```
+sudo tail -n 50 /var/log/vsftpd.log
+```
+-> Should see FTP logs stating that ftpuser logged into the FTP server and uploaded a file. 
+7. Check the uploaded file by running the command
+```
+sudo cat /data/datalogger-data/FTP_Tutorial_1.csv
+```
+-> Should see a bunch of data entries with dates, times, etc.
 
 
 
