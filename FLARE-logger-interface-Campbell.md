@@ -1,10 +1,11 @@
-# Documentation for Campbell CR300 Datalogger setup with Fitlet3 (NEW)
+# Documentation for Campbell CR300 Datalogger setup
 
 ## Overview of functionality
 - Programming of Campbell CR300 Series Dataloggers via RS-232 or wired ethernet connection.
 - Communication with Fitlet3 via FTP over wired ethernet connection. 
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
 - NOTE: use either the ethernet connection OR the RS-232 connection after the IP address of the datalogger has been set up.
+- Tested using Fitlet3 and Windows 10 Home.
 
 ## Software Setup (Windows Machines Only)
 ### Downloading PC400 Datalogger Support Software 
