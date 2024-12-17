@@ -4,6 +4,7 @@
 - Programming of Campbell CR300 Series Dataloggers via RS-232 or wired ethernet connection.
 - Communication with Fitlet3 via FTP over wired ethernet connection. 
 - All of this allows a user to download a program onto the datalogger and test if it will put data to the correct directory on the Fitlet3. 
+- NOTE: use either the ethernet connection OR the RS-232 connection after the IP address of the datalogger has been set up.
 
 ## Software Setup (Windows Machines Only)
 ### Downloading PC400 Datalogger Support Software 
@@ -14,9 +15,8 @@
 5. Agree to terms and conditions, input key and company name, click next and finish for rest of options. 
 6. Open the PC400 application.
 
-### Connecting Datalogger to computer 
-#### Setting up IP address of Datalogger, via RS-232
-1. Connect Datalogger to computer with an RS-232 cable.
+### Setting up the IP address of the datalogger, via RS-232
+1. Connect the datalogger to the computer with an RS-232 cable.
 2. In the top toolbar, select Tools -> Device Configuration Utility.
 3. In the pop-up window, in the Device Type scrolling menu, select Datalogger -> CR300 Series
 4. Under Connection Type, select Direct
@@ -28,43 +28,53 @@
 - IP Gateway: 10.10.1.2
 8. Click Apply.
 
-
-#### via wired Ethernet:
-1. Open the Settings application on your windows machine
-2. Navigate to Network & Internet -> Ethernet -> click the Identifying... option with No Internet
-3. Under IP settings/IP assignment, click Edit
-4. Select Manual, toggle IPv4 to On
+### Connecting to the datalogger via ethernet
+1. Open the Settings application on your windows machine.
+2. Navigate to Network & Internet -> Ethernet -> click the Identifying... option with No Internet.
+3. Under IP settings/IP assignment, click Edit.
+4. Select Manual, toggle IPv4 to On, and input the following settings:
 - IP address: 10.10.1.0
 - Subnet prefix length: 24
 - Gateway: 10.10.1.1
-5. Click Save
-
-
-
-1. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard
-2. Introduction:
+5. Click Save.
+6. In the PC400 application:
+7. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard.
+8. Introduction:
 - Next
-3. Communication Setup:
+9. Communication Setup:
 - Select the CR300Series Option from the scrolling menu, Next
 - IP Port, Next
 - Click the magnifying glass icon next to the search bar -> in the pop-up window, click Add Selected, Next
-4. Datalogger Settings:
-- Next for all (keep defaults)
-5. Communication Test
+10. Datalogger Settings and Setup Summary:
+- Next (keep defaults)
+11. Communication Test
 - Select Yes
 - Next
-- Make sure connection has been established.
+- Make sure connection has been established
 - Finish
 
-#### via RS-232:
-
-### Setting up Datalogger IP port
-
+### Connecting to the datalogger via RS-232:
+1. In the PC400 application:
+2. In the top toolbar, select Network -> Add Datalogger, which brings up the EZSetup Wizard.
+3. Introduction:
+- Next
+4. Communication Setup:
+- Select the CR300Series Option from the scrolling menu, Next
+- Select Direct Connect, Next
+- Under COM Port, select the COM Port that the datalogger is connected to, and install USB driver (if necessary)
+- Under COM Port Communication Delay, select 3 seconds, then click Next
+5. Datalogger Settings and Setup Summary:
+- Next (keep defaults)
+6. Communication Test
+- Select Yes
+- Next
+- Make sure connection has been established
+- Finish
 
 ### Downloading test program to datalogger
-6. Open the PC400 application.
-7. Click the Blue Pencil in the top tool bar.
-8. Delete all text in the text editor, then copy and paste the following into the editor:
+1. In the PC400 application:
+2. Click the Blue Pencil in the top tool bar, then select CR300/CR310 Series Program from the All menu.
+3. Delete all text in the text editor, then copy and paste the following into the editor:
 ```
 'Declare Private Variables
 Public LoggerTemp, BattV
