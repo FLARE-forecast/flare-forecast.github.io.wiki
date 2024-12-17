@@ -111,12 +111,12 @@ EndProg
 ```
 sudo tail -n 50 /var/log/vsftpd.log
 ```
--> Should see FTP logs stating that ftpuser logged into the FTP server and uploaded a file. 
-7. Check the uploaded file by running the command
+-> Should see FTP logs stating that ftpuser logged into the FTP server and uploaded a file.   
+7. Check the uploaded file by running the command  
 ```
 sudo cat /data/datalogger-data/FTP_Tutorial_1.csv
 ```
--> Should see a bunch of data entries with dates, times, etc.
+-> Should see a bunch of data entries with dates, times, etc.  
 
 
 
