@@ -92,12 +92,12 @@ Detailed steps:
 7- Use the right arrow to go to Boot menu.  
 8- Change "Setup Prompt Timeout" to 1.  
 9- Use up/down arrows to navigate to "Fixed Boot Order Priorities" and click Enter to select boot order #1 to #6 as follows.  
-Boot Option #1 USB HDD (installation USB drive)
+Boot Option #1 USB HDD (installation USB drive)   
 Boot Option #2 USB CD/DVD  
 Boot Option #3 USB Key  
-Boot Option #4 SD 
-Boot Option #5 HDD/SSD (internal drive) 
-Boot Option #6 Network.  
+Boot Option #4 SD  
+Boot Option #5 HDD/SSD (internal drive)   
+Boot Option #6 Network.    
 10- Use right arrow to select "Save & Exit".  
 11- Select 'Save Changes and Exit' option.
 12- You should see a GRUB window; use the down arrow to select "Try or Install Ubuntu Server".  
