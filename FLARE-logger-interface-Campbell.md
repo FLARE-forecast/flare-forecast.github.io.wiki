@@ -34,7 +34,7 @@
 2. Navigate to Network & Internet -> Ethernet -> click the Identifying... option with No Internet.
 3. Under IP settings/IP assignment, click Edit.
 4. Select Manual, toggle IPv4 to On, and input the following settings:
-- IP address: 10.10.1.0
+- IP address: 10.10.1.3
 - Subnet prefix length: 24
 - Gateway: 10.10.1.1
 5. Click Save.
