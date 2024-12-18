@@ -99,7 +99,7 @@ Boot Option #4 SD
 Boot Option #5 HDD/SSD (internal drive)   
 Boot Option #6 Network.    
 10- Use right arrow to select "Save & Exit".  
-11- Select 'Save Changes and Exit' option.
+11- Select 'Save Changes and Exit' option.   
 12- You should see a GRUB window; use the down arrow to select "Try or Install Ubuntu Server".  
 13- After some initialization, the Ubuntu installation user interface will show up.  
 14- Select English  
