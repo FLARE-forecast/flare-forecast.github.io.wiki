@@ -109,7 +109,7 @@ Boot Option #6 Network.
 18- The enp1s0 Ethernet network interface should  be listed as an interface this server can use, and it should show a DHCP-configured address. Check that the information is correct. Click on Done.  
 19- The next screen asks for a proxy address; skip that by pressing Done.  
 20- Also skip by pressing Done for mirror address.  
-21- Leave "Use an entire disk" selected, and leave the default local disk selected - this will be your SD card (the name may vary depending on which SD card you use). Make sure you select the SD card as local disk - do not install on the NVMe drive! Click Done. {{{{Also, make sure that you are NOT selecting the "Set up this disk as an LVM group" option.}}}}
+21- Leave "Use an entire disk" selected, and leave the default local disk selected - this will be your SD card (the name may vary depending on which SD card you use). Make sure you select the SD card as local disk - do not install on the NVMe drive! Click Done.   
 22- In the next screen you should see 2+ devices: ubuntu-vg (new), your USB install drive, and any local drives on the fitlet3. Verify this is correct, click Done.  
 23- In the "Confirm destructive action" (which means you'll overwrite the SD-card, which is ok); use down arrow then Continue.  
 24- Enter server name, user name and password; **Note** make sure you store username and password in a password manager in your computer, so you can retrieve it later; Continue.  
