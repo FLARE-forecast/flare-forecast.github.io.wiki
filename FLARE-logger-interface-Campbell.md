@@ -27,7 +27,7 @@
 - IP Address: 10.10.1.1
 - Subnet Mask: 255.255.255.0
 - IP Gateway: 10.10.1.2
-8. Click Apply.
+8. Click Apply, then Yes.
 
 ### Connecting to the datalogger via ethernet
 1. Open the Settings application on your windows machine.
