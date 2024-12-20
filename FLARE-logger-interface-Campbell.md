@@ -73,7 +73,7 @@
 - Finish (keep connection open)
 
 ### Downloading the test program to the datalogger
-1. In the PC400 application:
+1. In the PC400 application (make sure you are connected to the datalogger at this point):
 2. Click the Blue Pencil in the top tool bar, then select CR300/CR310 Series Program from the All menu.
 3. Delete all text in the text editor, then copy and paste the following into the editor:
 ```
