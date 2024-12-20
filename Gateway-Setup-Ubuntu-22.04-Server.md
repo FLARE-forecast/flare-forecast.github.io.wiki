@@ -540,8 +540,7 @@ First, clone the miscellaneous repo and download the nebula binary, then install
 cd
 git clone https://github.com/FLARE-forecast/miscellaneous
 cd miscellaneous/nebula
-wget https://github.com/slackhq/nebula/releases/download/v1.7.1/nebula-linux-amd64.tar.gz
-NEW: wget https://github.com/slackhq/nebula/releases/download/v1.9.5/nebula-linux-amd64.tar.gz
+wget https://github.com/slackhq/nebula/releases/download/v1.9.5/nebula-linux-amd64.tar.gz
 tar -xzvf nebula-linux-amd64.tar.gz
 chmod 755 nebula restart_nebula.sh
 sudo mkdir /etc/nebula
