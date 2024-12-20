@@ -105,7 +105,7 @@ Do
   Loop
 EndProg
 ```
-4. Under the top tool bar, select the 4th icon (save icon with green arrow), which is the Compile, Save, and Send icon. Click Send on the pop-up window.  
+4. Under the top tool bar, select the 4th icon (save icon with green arrow), which is the Compile, Save, and Send icon. Click Send in the pop-up window.  
 5. After compilation and transmission is complete, disconnect the datalogger from the computer, and connect it to the Fitlet using an ethernet cable.
 6. ssh into the Fitlet, and run the command 
 ```
