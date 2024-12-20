@@ -534,7 +534,7 @@ ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDTf1GNFsGaG5iW2JycihXPL+aqVe3HkxUWlnWiQVtX
 
 ## Install nebula
 
-First, clone the miscellaneous repo and download the nebula binary, then install executables in their right places:
+First, clone the miscellaneous repo and download the nebula binary, then install executables in their right places, and then add permissions to /etc/nebula:
 
 ```
 cd
@@ -547,13 +547,15 @@ sudo mkdir /etc/nebula
 sudo cp nebula /etc/nebula
 sudo cp config.yaml /etc/nebula
 sudo cp restart_nebula.sh /usr/local/bin
+sudo chmod o+w /etc/nebula
 ```
 
-You need to obtain the appropriate ca.crt, host.key and host.crt from the password safe for this Nebula IP address. Copy and paste the ca.crt, host.key and host.crt from the password safe to /etc/nebula then:
+You need to obtain the appropriate ca.crt, host.key and host.crt from the password safe for this Nebula IP address. Then copy and paste the ca.crt, host.key and host.crt from the password safe to /etc/nebula:  
 
 ```
 cd /etc/nebula
 sudo chmod 600 ca.crt host.key host.crt
+sudo chmod o-w /etc/nebula
 ```
 
 # Remove tcpdump from AppArmor Profiles
