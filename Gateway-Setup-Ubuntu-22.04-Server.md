@@ -117,9 +117,10 @@ Boot Option #6 Network.
 25- Click Continue to "skip for now" upgrade to Ubuntu Pro.  
 26- Use the space bar to select "Install OpenSSH Server"; navigate down to Done.  
 27- In "Featured Server Snaps", skip and navigate down to Done.  
-28- Now wait... After the installation is complete, power off the fitlet3.   
-29- Remove the USB drive, but keep the SD card in the fitlet3.  
-30- Power up the fitlet3 - it should now boot from the SD card.
+28- Now wait... After the installation is complete, select Reboot Now.
+29- Once the fitlet3 powers back on and displays the GRUB menu, power the fitlet3 off.   
+30- Remove the USB drive, but keep the SD card in the fitlet3.  
+31- Power up the fitlet3 - it should now boot from the SD card.
 
 ### Bios Update
 
