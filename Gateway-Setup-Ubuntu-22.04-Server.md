@@ -69,6 +69,16 @@ Boot Option #6 Network.
 
 Ubuntu Server 22.04 (64-bit)
 
+### FItlet3 SD card swap
+- if you need to boot from 2 separate SD cards (as in toggle between the two SD cards), then the following steps need to be taken.  
+- The USB SD card reader is called [USB Hard Disk] in BIOS->Boot->Fixed Boot Order Priorities   
+
+### To swap SD cards:   
+1. Remove previous SD card and insert new one   
+2. Navigate to BIOS -> BOOT -> UEFI USB Hard Disk Drive BBS Priorities -> Boot Option #1    
+3. If Boot Option #1 is set to disable, then change it to Ubuntu/name of OS.   
+4. Save and Exit, Fitlet3 should now boot from this new SD card.  
+
 ## Bios
 
 ### Initial setup: BIOS and Ubuntu Installation on SD Card
