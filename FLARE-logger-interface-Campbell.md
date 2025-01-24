@@ -101,7 +101,7 @@ Do
   Delay(1,10,Sec)
   'Create file named FTP_Tutorial_1.csv and append data to the file every
   '5 minutes; for 1 minute intervals change from 9, 0, 5 to 9, 0, 1
-  FTPResult=FTPClient ("10.10.1.2", "ftpuser", "whatif12Q", "FTPTest", "/data/datalogger-data/FTP_Tutorial_1.csv", 9, 0, 5, Min, -1008)
+  FTPResult=FTPClient ("10.10.1.2", "ftpuser", "[password]", "FTPTest", "/data/datalogger-data/FTP_Tutorial_1.csv", 9, 0, 5, Min, -1008)
   Loop
 EndProg
 ```
