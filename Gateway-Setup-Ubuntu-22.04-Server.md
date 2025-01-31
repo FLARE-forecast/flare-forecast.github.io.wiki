@@ -413,7 +413,7 @@ ftp localhost
 Check FTP logs:
 
 ```
-tail /var/log/vsftpd.log
+sudo tail /var/log/vsftpd.log
 ```
 
 ## Git
