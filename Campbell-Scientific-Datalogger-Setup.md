@@ -1,3 +1,5 @@
+**Note:** The following documentation is based on Campbell Scientific CR300 datalogger. The approach should work the same on other similar models such as CR310 and CR6.
+
 ## Overview of functionality
 - Programming of Campbell CR300 Series Dataloggers via RS-232 or wired ethernet connection.
 - Communication with Fitlet3 via FTP over wired ethernet connection. 
@@ -116,6 +118,6 @@ sudo cat /data/datalogger-data/FTP_Tutorial_1.csv
 ```
 -> Should see a bunch of data entries with dates, times, etc.  
 
-### Overview of container functionality
-This container is responsible for retrieving data from a Campbell Scientific data logger. The container is designed to work with data loggers using the FTP protocol with the following interfaces: Ethernet (wired or Wi-Fi) and USB (Ethernet over USB). Support for RS-232 serial port is not provided. [Information on FTP streaming](https://s.campbellsci.com/documents/us/technical-papers/ftp-streaming.pdf). [Information on Ethernet over USB](https://help.campbellsci.com/CR300/Content/shared/Connect/Config_Ethernet_USB.htm?tocpath=_____7)
+### Other Resources
+[Information on FTP streaming](https://s.campbellsci.com/documents/us/technical-papers/ftp-streaming.pdf)
 
