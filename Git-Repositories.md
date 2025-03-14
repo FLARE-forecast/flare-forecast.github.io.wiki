@@ -1,5 +1,5 @@
 # Description
-GitHub repositories are in charge of storing the data and logs alongside configurations and scripts. They are managed in different branches. Data branches are required to be purged once a year in order to avoid exceeding the maximum file size limit on GitHub repositories (currently 100 MB).
+Git repositories hosted by GitHub are in charge of storing the data and logs alongside configurations and scripts. They are managed in different branches. Data branches are required to be purged once a year in order to avoid exceeding the maximum file size limit on GitHub repositories (currently 100 MB).
 
 ---
 
