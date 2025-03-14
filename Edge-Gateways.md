@@ -4,6 +4,8 @@ Edge gateways are small field-deployable computers running open-source Ubuntu Se
 A set of custom-built Bach scripts are responsible to handle the services on the gateways.
 To check the online status of the gateways, a free service from [HealthChecks.io](http://healthchecks.io/) is being used. If a gateway is offline more than it is expected, a notification will be sent to #gateway-monitor Slack channel in CIBR-FLARE Slack workspace and an email will also be sent to the stakeholders.
 
+---
+
 # Setup and Configuration
 
 ## Installing the Operating System and Core Software Packages on Gateways
@@ -259,6 +261,8 @@ miscellaneous
 └── README.md
 
 ```
+
+---
 
 # Maintenance and Troubleshooting
 
