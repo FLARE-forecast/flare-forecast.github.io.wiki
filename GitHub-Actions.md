@@ -8,6 +8,10 @@ In our case, several workflows are formed as GitHub Actions:
 4. **Running** the **water quality FLARE forecasts** on a **daily basis**.  
 5. **Sending daily forecast results**, sensor check graphs, and other insights to **stakeholders via email**.  
 
+---
+
+# Setup and Configuration
+
 ## GitHub Actions Currently in Action  
 
 ### GitHub Monitor  
