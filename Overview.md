@@ -1,0 +1,12 @@
+The FLARE project is one of the major collaborative efforts between Dr. Figueiredo’s group at OSU and Drs. Carey and Thomas at Virginia Tech. FLARE (Forecasting Lake And Reservoir Ecosystems) creates open-source software for flexible, scalable, robust, and near-real time iterative ecological forecasts in lakes and reservoirs. These are the entities involved in the process:
+1. Sensors: Gather environmental data using sensors at and around the lakes and reservoirs;
+2. Data loggers: Store the sensor data and periodically push them to the corresponding edge gateway;
+3. Gateways: Stage the sensor data alongside system logs in local Git repositories;
+4. SUNP Computer: In Lake Sunapee, rather than sensors and gateways, SUNP runs our software on a Windows operated computer to fetch data from the buoy.
+5. Git repositories: Data is transferred from edge gateways to cloud storage using Git, staging data and logs on local Git repos on the gateways and commit them to remote Git repos on GitHub;
+6. GitHub Actions: Automate the workflows for data pre-processing, running forecasts, and publishing the forecast results;
+7. S3 cloud storage: Responsible for storing the input, intermediary, and output data of FLARE forecasts.
+8. Git Repository Backups: Automatic backup of all FLARE related repositories are done using Bash scripts on a virtual machine deployed on NSF Jetstream2 resources.
+9. Virtual Machines: A couple of Ubuntu Server virtual machines on Jetstream2 infrastructure acts as compute node for some services including a node responsible for repository backups and a node that acts as a self-hosted GitHub runner for FLARE.
+10. LoRa gateways: A gateway in a remote position at FCR with no direct access to the internet connects to another gateway via LoRa connection in order to get access to the Internet.
+11. FLARE Website: FLARE website address is [https://flare-forecast.org/](https://flare-forecast.org/).
