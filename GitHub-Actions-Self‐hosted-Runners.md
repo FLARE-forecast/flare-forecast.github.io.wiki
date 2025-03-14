@@ -1,99 +1,81 @@
-## Setting Up the GitHub Actions Self‐hosted Runner VM
+# Description  
+To avoid the **limitations of running GitHub Actions on GitHub**, instead of using the **default GitHub-hosted runners** (available as a free GitHub service), a **Jetstream VM** acts as a **self-hosted runner** and runs a number of **intensive GitHub Actions**.  
 
-First, you need to bring up a VM in Jetstream 2:
+## About Self-Hosted Runners  
+[About Self-hosted Runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners)
 
-* Login to jetstream2's exosphere web interface
-* From the top right drop-down, select “create instance”
-* Select ubuntu 22.04
-* Give the instance a name, e.g. FLARE-runner
-* Select m3.quad as size (it's sufficient for now - can be increased if needed)
-* Important!! check on “custom disk size”, set it to 100GB (the 20GB default is a bit too small)
-* Select “no” for enable web desktop
-* Choose your existing ssh key
-* Click on “create”
-* Wait for VM to be ready
-* write down the IP address - you’ll need it for GitHub (see runner_ip below)
+---
 
-## Setting Up the GitHub Self-hosted Runner
+# Setup and Configuration  
 
-Log in to the VM to setup the runner:
+## Adding Self-Hosted Runners  
+[Adding Self-hosted Runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/adding-self-hosted-runners)
 
-* ssh -i your_jetstream2_key ubuntu@runner_ip
+A **bash script** running after reboot via **crontab** is responsible for **starting the GitHub runner**:  
 
-0- Create a "New runner" from [Organization > Settings > Actions > Runners](https://github.com/organizations/FLARE-forecast/settings/actions/runners). It will show you the steps to take similar to the followings:
-
-### Download
-
-1- Create a folder
-```
-mkdir actions-runner && cd actions-runner
-```
-
-2- Download the latest runner package
-```
-curl -o actions-runner-linux-x64-2.307.1.tar.gz -L https://github.com/actions/runner/releases/download/v2.307.1/actions-runner-linux-x64-2.307.1.tar.gz
-```
-
-3- Extract the installer
-```
-tar xzf ./actions-runner-linux-x64-2.307.1.tar.gz
-```
-
-### Configure
-
-4- Create the runner and start the configuration experience
-```
-./config.sh --url https://github.com/FLARE-forecast --token <your_token_here>
-```
-
-5- Last step, run it!
-```
-./run.sh
-```
-
-### Execute Runners
-
-Add runner executable to `crontab` for starting the runners after system reboot.
-
-0- Edit crontab:
-
-```
-crontab -e
-```
-
-1- Add runner command:
-
-```
+```sh
 @reboot /home/ubuntu/actions-runner/run.sh
 ```
 
+To run the script via **crontab**, a **slight alteration** to the original code downloaded from GitHub is required.  
+Read the **comment at the top of the code**:  
+[GitHub Runner Script](https://github.com/FLARE-forecast/miscellaneous/blob/main/github-runner/run.sh)  
 
-### Disk Space Cleaning and Garbage Collection
+### Docker Image Pruning  
+To prevent unused Docker images from **piling up and filling storage**, a **crontab job** ensures periodic cleanup:  
 
-There may be unnecessary Docker images stored on the host taking up a large portion of the disk space. We should delete them periodically:
-
-```
-docker image prune
-```
-
-If we want it to happen automatically, we can add it to `crontab`. For instance:
-
-```
-00 00 01 * * /usr/bin/docker image prune
+```sh
+0 0 * * * /usr/bin/docker image prune -af >> docker-prune.log 2>&1
 ```
 
+---
 
-### Using your self-hosted runner
+# Maintenance and Troubleshooting  
 
-Use this YAML in your workflow file for each job
-```YAML
-runs-on: self-hosted
+## Runner Not Working Properly  
+If the **runner doesn’t work properly**, ensure the **VM is not running out of space**.
+
+### Disk Full Issue on FLARE GitHub Runner  
+
+The **GitHub Runner VM** executes **Docker containers**, which may **build up container residues** over time, causing a **disk full error**.  
+To **prevent this**, a **crontab entry** is added to periodically **clean unnecessary container residues**:
+
+```sh
+0 0 * * * /usr/bin/docker image prune -af >> docker-prune.log 2>&1
 ```
 
-## References
+It has already been set up, but in case it **does not work properly**, follow these steps:
 
-[About self-hosted runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/about-self-hosted-runners)
+#### 1. Access the VM  
+```sh
+ssh ubuntu@149.165.169.252
+```
 
-[Adding self-hosted runners](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/adding-self-hosted-runners)
+#### 2. Get Disk Usage Summary  
+Retrieve a **summary of disk usage** and the **resources that can be pruned** (unused containers, images, networks, and volumes):
 
-[Using self-hosted runners in a workflow](https://docs.github.com/en/actions/hosting-your-own-runners/managing-self-hosted-runners/using-self-hosted-runners-in-a-workflow)
+```sh
+docker system df
+```
+
+#### 3. Disk Cleanup  
+Clean up **all unused images**, including **older versions** that are no longer used by any containers:
+
+```sh
+docker image prune -a
+```
+
+## Crontab Content  
+Use crontab entries to run and maintain runners.
+
+### Run the Action Runner on Reboot  
+```sh
+@reboot /home/ubuntu/actions-runner/run.sh
+```
+
+### Clean Up Container Residue  
+```sh
+0 0 * * * /usr/bin/docker image prune -af >> docker-prune.log 2>&1
+```
+ 
+🚀 **Reboot is required** after disk space clean-up **if the runner has failed**.
