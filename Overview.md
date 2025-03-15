@@ -10,3 +10,4 @@ The FLARE project is one of the major collaborative efforts between Dr. Figueire
 7. [S3 Cloud Storage](S3-Cloud-Storage): Responsible for storing the input, intermediary, and output data of FLARE forecasts.
 8. [Virtual Machines](Jetstream2-Virtual-Machines): A couple of Ubuntu Server virtual machines on Jetstream2 infrastructure acts as compute node for some services including a node responsible for repository backups and a node that acts as a self-hosted GitHub runner for FLARE.
 9. [FLARE Website](FLARE-Website): FLARE website address is [https://flare-forecast.org/](https://flare-forecast.org/).
+🚀 [Maintenance and Troubleshooting](Maintenance_and_Troubleshooting)
