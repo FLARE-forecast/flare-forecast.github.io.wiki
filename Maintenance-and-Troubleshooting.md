@@ -33,13 +33,13 @@ Git Object File Empty Error
 
 # Troubleshooting  
 
-| Issue | Reason |
+| Issue | Possible Reason |
 |----------------------|-------------|
-| **No daily email** |  |
-| **Missing graphs in daily email** |  |
-| **Gateway down notification from HealthChecks.io** |  |
-| **No data or logs were pushed to GitHub from GitHub Monitor** |  |
+| **No daily email** | Failure in [send-email-fcre GitHub Action](https://github.com/FLARE-forecast/Github-Actions-send-email/blob/main/.github/workflows/send-email-fcre.yml) / Failure in [send-email-sunp GitHub Action](https://github.com/FLARE-forecast/Github-Actions-send-email/blob/main/.github/workflows/send-email-sunp.yml) |
+| **Missing graphs in daily email** | Failure in [wvwa-generate-graphs GitHub Action](https://github.com/FLARE-forecast/FCRE-data/blob/main/.github/workflows/wvwa-generate-graphs.yml) / Failure in [sunp-generate-graphs GitHub Action](https://github.com/FLARE-forecast/SUNP-data/blob/main/.github/workflows/sunp-generate-graphs.yml) |
+| **Gateway down notification from HealthChecks.io** | Gateway is off / Gateway has no internet access |
+| **No data or logs were pushed to GitHub** | No new data or logs are available / data or logs cannot be pushed due to connection issues / data or logs cannot be pushed due to other issues such as Git error |
 | **FTP connection issues from data logger to Gateway** | Loose or Faulty Ethernet Cable / Directory permissions problem / FTP authentication problem |
-| **Disk Full Issue on JetStream VMs (JS Front and FLARE GitHub Runner)** |  |
-| **File exceeds 100 MB limit on local Git repo** |  |
-| **Git Object File Empty Error** |  |
+| **Disk Full Issue on JetStream VMs (JS Front and FLARE GitHub Runner)** | Failure in purging the GitHub backup history / Failure in purging unused Docker images |
+| **File exceeds 100 MB limit on local Git repo** | Failure in annual file split |
+| **Git Object File Empty Error** | Possible interruption in Git process due to power cut off especially in battery powered gateways |
