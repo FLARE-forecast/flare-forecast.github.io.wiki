@@ -40,6 +40,6 @@ Git Object File Empty Error
 | **Gateway down notification from HealthChecks.io** | Gateway is off / Gateway has no internet access |
 | **No data or logs were pushed to GitHub** | No new data or logs are available / data or logs cannot be pushed due to connection issues / data or logs cannot be pushed due to other issues such as Git error |
 | **FTP connection issues from data logger to Gateway** | Loose or Faulty Ethernet Cable / Directory permissions problem / FTP authentication problem |
-| **Disk Full Issue on JetStream VMs (JS Front and FLARE GitHub Runner)** | Failure in purging the GitHub backup history / Failure in purging unused Docker images |
-| **File exceeds 100 MB limit on local Git repo** | Failure in annual file split |
+| **Disk Full Issue on JetStream VMs (JS Front and FLARE GitHub Runner)** | [Failure in purging the GitHub backup history](Git-Repositories#flare-repositories-backup-service) / Failure in purging unused Docker images |
+| **File exceeds 100 MB limit on local Git repo** | [Failure in annual file split](Git-Repositories#file-exceeds-100-mb-limit-on-local-git-repo) |
 | **Git Object File Empty Error** | Possible interruption in Git process due to power cut off especially in battery powered gateways |
