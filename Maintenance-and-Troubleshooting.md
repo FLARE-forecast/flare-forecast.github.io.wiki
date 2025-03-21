@@ -2,21 +2,21 @@
 
 | Task | Description | Frequency |
 |------|------------|-----------|
-| **Splitting large data file** | Split observational data files before they reach the GitHub file size limit (100 MB) | Once a year |
-| **Purging history** | Purge old GitHub repositories' head backups from JS2 Front VM before the disk gets full | Once a year |
+| **Splitting large data file** | [Split observational data files before they reach the GitHub file size limit (100 MB)](Git-Repositories#file-exceeds-100-mb-limit-on-local-git-repo) | Once a year |
+| **Purging history** | [Purge old GitHub branches commits](Git-Repositories#purging-git-history-of-a-specific-branch-on-github) | Once a year |
 
 # Gateway Maintenance  
 
 | Task | Description | Frequency |
 |------|------------|-----------|
-| **Applying security updates** | Apply security updates to the gateway | Once a year |
+| **Applying security updates** | [Apply system updates to the gateway](Edge-Gateways#installing-updates-on-ubuntu-machines) | Once a year |
 | **Service check** | Ensure all services are working as expected after updates | Once a year |
 
 # JetStream VM Maintenance  
 
 | Task | Description | Frequency |
 |------|------------|-----------|
-| **Delete old GitHub repository backups** | Remove outdated GitHub repository backups to free up disk space | Once a year |
+| **Delete old GitHub repository backups** | [Remove outdated GitHub repository backups to free up disk space](Git-Repositories#github-full-backup) | Once a year |
 
 # Troubleshooting
 No daily email
