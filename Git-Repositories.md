@@ -62,7 +62,7 @@ The backup service downloads FLARE repositories on Jetstream2 Front VM and pushe
 
 The code uses the GitHub API and needs a token to access the repositories.
 
-## GitHub Head Backup  
+### GitHub Head Backup  
 - Downloads just the latest commits on each branch of every GitHub repo on the 15th of each month at 06:00 AM UTC and pushes them to Amazon Glacier.  
 - **Backup size**: A few hundred MB.  
 - The service runs as a cron job:  
@@ -72,7 +72,7 @@ The code uses the GitHub API and needs a token to access the repositories.
   ```
 - Storage space: `/dev/sdb mounted` on `/home/ubuntu/applications/github-backup/head-backup`
 
-## GitHub Full Backup
+### GitHub Full Backup
 - GitHub Full Backup service downloads the entire history on each branch of every GitHub repo on 1st of each month at 06:00 AM UTC and keeps just the last backup locally on the VM.  
 - Backup size: a few tens of GB.  
 - The service runs as a cron job:
