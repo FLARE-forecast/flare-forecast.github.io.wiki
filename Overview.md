@@ -1,4 +1,8 @@
-The FLARE project is one of the major collaborative efforts between Dr. Figueiredo’s group at OSU and Drs. Carey and Thomas at Virginia Tech. FLARE (Forecasting Lake And Reservoir Ecosystems) creates open-source software for flexible, scalable, robust, and near-real time iterative ecological forecasts in lakes and reservoirs. These are the entities involved in the process:
+# FLARE Project Overview
+The FLARE project is one of the major collaborative efforts between Dr. Figueiredo’s group at OSU and Drs. Carey and Thomas at Virginia Tech. FLARE (Forecasting Lake And Reservoir Ecosystems) creates open-source software for flexible, scalable, robust, and near-real time iterative ecological forecasts in lakes and reservoirs. 
+
+## FLARE Entities
+These are the entities involved in the process:
 1. [Sensors](Sensors): Gather environmental data using sensors at and around the lakes and reservoirs;
 2. [Data Loggers](Data-Loggers): Store the sensor data and periodically push them to the corresponding edge gateway;
 3. [Edge Gateways](Edge-Gateways): Stage the sensor data alongside system logs in local Git repositories;  
@@ -11,4 +15,8 @@ The FLARE project is one of the major collaborative efforts between Dr. Figueire
 8. [Virtual Machines](Jetstream2-Virtual-Machines): A couple of Ubuntu Server virtual machines on Jetstream2 infrastructure acts as compute node for some services including a node responsible for repository backups and a node that acts as a self-hosted GitHub runner for FLARE.
 9. [FLARE Website](FLARE-Website): FLARE website address is [https://flare-forecast.org/](https://flare-forecast.org/).
 
+## Maintenance and Troubleshooting
 🚀 [Maintenance and Troubleshooting](Maintenance-and-Troubleshooting)
+
+## An Overview of the Physical and Virtual Nodes
+![Overview](https://raw.githubusercontent.com/FLARE-forecast/flare-forecast.github.io/refs/heads/master/assets/images/overview.png)
