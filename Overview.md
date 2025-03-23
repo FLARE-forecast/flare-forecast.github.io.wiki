@@ -20,3 +20,6 @@ These are the entities involved in the process:
 
 ## An Overview of the Physical and Virtual Nodes
 ![Overview](https://raw.githubusercontent.com/FLARE-forecast/flare-forecast.github.io/refs/heads/master/assets/images/overview.png)
+
+## Forecasting Workflow Overview
+![Workflow](https://raw.githubusercontent.com/FLARE-forecast/flare-forecast.github.io/refs/heads/master/assets/images/workflow.png)
