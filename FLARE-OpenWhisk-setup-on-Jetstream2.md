@@ -229,3 +229,37 @@ Snippet from faasr_env:
 "My_OW_Account_API_KEY"="23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP"
 ```
 
+# Changing default API key + secret
+
+The documentation above uses the default credentials "baked" in the OpenWhisk repo, which are public. This is ok for a first test, but in general you should create your own credentials so not to open your test server to external users. To do so:
+
+Edit the configuration file openwhisk/core/standalone/src/main/resources/standalone.conf and set up the credentials for whisk-system and guest to be those of your choosing. The defaults are shown below; the value before the : is akin to a username, the value after is akin to a password; replace with your own generated values and save the file.
+
+Original:
+```
+  users {
+    whisk-system = "789c46b1-71f6-4ed5-8c54-816aa4f8c502:abczO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP"
+    guest = "23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP"
+  }
+```
+
+Modified:
+```
+  users {
+    whisk-system = "Your_New_UUID_here_system_user:Your_New_Key_here_system_user"
+    guest = "Your_New_UUID_here_guest_user:Your_New_Key_here_guest_user"
+  }
+```
+
+
+Then, rebuild the openwhisk jar:
+
+```
+./gradlew :core:standalone:build
+```
+
+Make sure you reconfigure wsk to use the new credential you set up:
+
+```
+wsk property set   --apihost 'https://REPLACE_WITH_YOUR_SERVER_NAME:31002' --auth 'Your_New_UUID_here_guest_user:Your_New_Key_here_guest_user'
+```
