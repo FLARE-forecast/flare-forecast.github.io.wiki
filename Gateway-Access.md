@@ -8,7 +8,7 @@ Annie     | CCRE Dam            | 10.10.100.6  | 10.10.200.6  | 10.10.1.2       
 Norvel    | FCRE Metstation     | 10.10.100.7  | 10.10.200.7  | 10.10.1.2        | dhcp                    | 10.10.101.1 | 60007
 Henrietta | FCRE Catwalk        | 10.10.100.11 | 10.10.200.11 | 10.10.1.2        | dhcp                    | 10.10.101.3 | 60011
 VD mgmt   | Vahid's laptop      | 10.10.100.9  | 10.10.200.9  | ---              | ---                     | ---         | ---
-Gabe test   | Gabe's fitlet3     | 10.10.100.10 | 10.10.200.10 | ---              | ---                     | ---         | ---
+Zehua test   | Gabe's fitlet3     | 10.10.100.10 | 10.10.200.10 | ---              | ---                     | ---         | ---
 MK mgmt   | Michael's laptop    | ---          | 10.10.200.13 | ---              | ---                     | ---         | ---
 RF mgmt   | Renato's laptop    | ---          | 10.10.200.14 | ---              | ---                     | ---         | ---
 Zoe (old) | Michael's test gw   | ---          | ---          | 10.10.1.2        | dhcp                    | ---         | ---
