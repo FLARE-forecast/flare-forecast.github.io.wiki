@@ -1,152 +1,178 @@
 # Overview
 
-This document describes how to deploy an OpenWhisk setup on Jetstream2 from scratch. This setup is the simplest possible OpenWhisk "local" deployment - with one node (m3.quad, or larger) hosting the entire cluster. The instructions follow the documentation for deployment of OpenWhisk using kind and Helm in Ubuntu 22.04. Future documentation will consider a multi-node deployment.
+This document describes how to deploy an OpenWhisk standalone server on a cloud server (e.g. AWS EC2, Jetstream2) with Ubuntu 22.04 from scratch. This setup is the simplest possible OpenWhisk standalone deployment - with one node (m3.quad, or larger) hosting the entire cluster. To consider a multi-node deployment, Kubernetes can be used - though this is not covered in this document.
 
-This document is based on the following OpenWhisk documentation: 
+This document is based on the following documentation: 
 
-* https://github.com/apache/openwhisk-deploy-kube/blob/master/README.md
+* https://github.com/apache/openwhisk/blob/master/core/standalone/README.md
+* https://docs.docker.com/engine/install/ubuntu/
 * https://github.com/apache/openwhisk/blob/master/docs/actions.md
 * https://github.com/apache/openwhisk-cli/releases
 
-The cluster is setup as follows:
+The server is setup as follows:
 
-* m3.quad instance
-* 100GB volume
+* Ubuntu 22.04 instance
+* 30GB or more of disk storage
 * a public IP address
+* TCP ports 22 (ssh) and 31002 (OpenWhisk API) should be open
 
-# Deploy flare_openwhisk instance (using Exosphere GUI)
+# Deploy instance 
 
-To avoid repeating documentation, [refer to this page for documentation on the Exosphere GUI. Before you start the steps in the document below to deploy an instance for your cluster front-end, make note of the following:](https://docs.jetstream-cloud.org/ui/exo/exo/)
+To avoid repeating documentation, we assume here have deployed an Ubuntu 22.04 instance as per above and are able to ssh into it
 
-* When launching an instance, select Ubuntu 22.04 image
-* Provide a name (e.g. flare_openwhisk)
-* Select the m3.quad flavor (or larger)
-* Select Custom disk size, and enter 100GB (or larger) in the text box
-* Keep the 1 instance selection unchanged
-* Under "Advanced options", click "Show"
-* Under "Public IP address", select "Assign a public IP address to this instance"
-* Choose your SSH key, or upload a new one
 
-After you click "Create", the instance will be built and deployed within a few minutes
+# Install Docker
 
-# Connect to flare_openwhisk instance (using SSH)
-
-Once your instance is up and running, it will show "Ready" in the Jetstream2 Exosphere GUI. Click on it to show the public IP address (e.g. 149.165.xxx.yyy - we'll refer to it as PubIP). Use your ssh key to log in and set an initial firewall that allows SSH, HTTP, and HTTPS only:
+If Docker is not already installed in your server, install it as follows:
 
 ```
-ssh -i your_private_key ubuntu@Pub_IP
-sudo ufw allow 22/tcp
-sudo ufw allow http
-sudo ufw allow https
-sudo ufw allow 31001/tcp
-sudo ufw enable
+sudo apt-get update
+sudo apt-get install -y ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+sudo usermod -aG docker ${USER}
 ```
 
-# Install and run kind (using terminal+ssh)
+Then, exit the shell and ssh back into the server
 
-These commands install kind and deploy a Kubernetes cluster in the node using kind:
-
-```
-ssh -i your_private_key ubuntu@Pub_IP
-go install sigs.k8s.io/kind@v0.20.0
-git clone https://github.com/apache/openwhisk-deploy-kube
-export PATH=$PATH:/home/ubuntu/go/bin
-cd openwhisk-deploy-kube/
-./deploy/kind/start-kind.sh
-```
-
-# Install kubectl
-
-These commands install and test kubectl:
+# Install prerequisites to build
 
 ```
-sudo snap install kubectl --classic
-kubectl cluster-info --context kind-kind
-kubectl describe nodes
+sudo apt update
+sudo apt-get install -y python3-pip
+sudo pip3 install -y ansible==4.1.0 
+sudo pip3 install -y jinja2==3.0.1 
+sudo apt install -y default-jre
+sudo apt install -y nodejs
+sudo apt install -y npm
 ```
 
-# Install helm
+# Build the OpenWhisk standalone jar
 
 ```
-sudo snap install helm --classic
-helm repo add openwhisk https://openwhisk.apache.org/charts
-helm repo update
+git clone https://github.com/openwhisk/openwhisk.git
+cd openwhisk
+./gradlew :core:standalone:build
 ```
 
-# Configure and deploy the OpenWhisk cluster
-
-First, cd into the kind directory and edit the mycluster.yaml file to override cluster defaults:
+# Install the OpenWhisk client CLI (wsk)
 
 ```
-cd ~/openwhisk-deploy-kube/deploy/kind
-vi mycluster.yaml
-```
-
-The mycluster.yaml file comes with pre-set credentials that are insecure. Because of that, *you must delete the default auth entries for whisk.system and guest, and add your own auth key!*
-
-This assumes that you can generate a key for your deployment and replace xxxx...:zzz... with your own auth key
-
-Here you can also change resource limits (e.g. max 2GB memory and 120-minute timeout in this case) 
-
-```
-  auth:
-    system: "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:zzzz....zzzz"
-  limits:
-    actions:
-      time:
-        min: "100ms"
-        max: "120m"
-        std: "1m"
-      memory:
-        min: "128m"
-        max: "2048m"
-        std: "256m"
-  containerPool:
-    userMemory: "8192m"
-```
-
-Now deploy the cluster with helm:
-
-```
-helm install owdev openwhisk/openwhisk -n openwhisk --create-namespace -f mycluster.yaml
-helm status owdev -n openwhisk
-```
-
-# Install wsk
-
-```
-cd
 wget https://github.com/apache/openwhisk-cli/releases/download/1.2.0/OpenWhisk_CLI-1.2.0-linux-amd64.tgz
 tar -xzf OpenWhisk_CLI-1.2.0-linux-amd64.tgz
 sudo cp wsk /usr/local/bin/
-wsk -i
 ```
 
-# Delete guest user and create new user
+# Run the standalone server
+
+First, create a file custom.conf - replacing the maximum memory and runtime as per your configuration needs:
 
 ```
-kubectl -n openwhisk  -ti exec owdev-wskadmin -- wskadmin user delete guest
-kubectl -n openwhisk  -ti exec owdev-wskadmin -- wskadmin user create faasr
+include classpath("standalone.conf")
+
+whisk {
+
+  memory {
+    min = "256m"
+    max = "10240m"
+    std = "1024m"
+  }
+  time-limit {
+    min = "100ms"
+    max = "120m"
+    std = "1m"
+  }
+
+  container-pool {
+    user-memory = “16384m"
+  }
+
+}
 ```
 
-Take note of the AUTH key that the second wskadmin command shows - you will need it to use the cluster! It will look something like:
+Then, run the server:
 
 ```
-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:yyyyyy...yyy
+java -jar ./bin/openwhisk-standalone.jar -c custom.conf
 ```
 
-# Configure wsk properties
+# Test the server
 
-Replace the xxx...:yyy in the command below with the key for the user newly created from the wskadmin command above:
+Configure the wsk CLI with: 1) the default credentials that are built-in with the standalone server, and 2) the endpoint of the server (by default, http://172.17.0.1:3233 - the IP address may vary in your system depending on Docker configuration)
 
 ```
-wsk property set --apihost PubIP:31001
-wsk property set --auth xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:yyyyyy...yyy
+wsk property set   --apihost 'http://172.17.0.1:3233' --auth '23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP'
+
+wsk -i action list
 ```
 
-# Register and invoke test action
+# Create a SSL nginx proxy for public IP
 
-Edit and save the example file below as as greeting.js:
+The setup so far has the server listening on http on a Docker endpoint; let's expose it with https via a public endpoint using nginx.
+
+First, generate self-signed x509 certificate:
+
+```
+sudo apt install -y openssl
+sudo mkdir -p /etc/nginx/ssl
+sudo openssl req -newkey rsa:2048 -nodes -keyout /etc/nginx/ssl/nginx.key -x509 -days 3650 -out /etc/nginx/ssl/nginx.crt
+```
+
+Now install nginx:
+
+```
+sudo apt install -y nginx
+```
+
+Edit the nginx configuration to replace the default server entry with the following (note: replace your IP address or DNS name below):
+
+```
+sudo vi /etc/nginx/sites-available/default
+```
+
+```
+server {
+	listen 31002 ssl;
+	server_name REPLACE_WITH_YOUR_SERVER_NAME;
+
+	ssl_certificate /etc/nginx/ssl/nginx.crt;
+        ssl_certificate_key /etc/nginx/ssl/nginx.key;
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_ciphers 'ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256';
+
+	location / {
+		proxy_pass http://172.17.0.1:3233;  # Forward to your intranet HTTP server
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto $scheme;
+		# First attempt to serve request as file, then
+		# as directory, then fall back to displaying a 404.
+		# try_files $uri $uri/ =404;
+	}
+}
+```
+
+# Reconfigure wsk to use the new ssl endpoint
+
+```
+wsk property set   --apihost 'https://REPLACE_WITH_YOUR_SERVER_NAME:31002' --auth '23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP'
+
+wsk -i action list
+```
+
+# Run a simple test Javascript action
+
+Create a file greeting.js as follows:
 
 ```
 /**
@@ -168,21 +194,38 @@ function main(params) {
 }
 ```
 
-Register and invoke it as an action:
+Create this action in OpenWhisk using the wsk CLI:
 
 ```
 wsk -i action create greeting greeting.js
-wsk -i action invoke /faasr/greeting --result
 ```
 
-# Terminating the cluster
+Then invoke it:
 
 ```
-helm uninstall owdev -n openwhisk
+./wsk -i action invoke greeting -b
 ```
 
-# Still TBD
+# Using for FaaSr tests
 
-* Adding X509 certificate to nginx
-* Installing alarm package
+Once the server is up and running on a public SSL port, it can be used for tests with FaaSr; example configurations would be as follows.
+
+Snippet from FaaSr JSON (note that SSL==False is set such that the SSL handshake will accept a self-signed certificate):
+
+```
+    "ComputeServers": {
+        "My_OW_Account": {
+            "FaaSType": "OpenWhisk",
+            "Namespace": "guest",
+            "SSL": "False",
+            "Endpoint": "REPLACE_WITH_YOUR_SERVER_NAME:31002"
+        }
+    },
+```
+
+Snippet from faasr_env:
+
+```
+"My_OW_Account_API_KEY"="23bc46b1-71f6-4ed5-8c54-816aa4f8c502:123zO3xZCLrMN6v2BKK1dXYFpXlPkccOFqm12CdAsMgRU4VrNZ9lyGVCGuMDGIwP"
+```
 
