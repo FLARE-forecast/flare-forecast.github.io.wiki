@@ -1,4 +1,4 @@
-# Open Deciosn Trees
+# Open Decision Trees
 
 1- Clone the "CIBR" repository, "decision-trees" branch containing the latest decision trees:
 
