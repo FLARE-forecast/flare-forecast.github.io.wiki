@@ -58,7 +58,7 @@ Information for FLARE staff and developers:
 |---|---|
 | [Gateway Guidelines for Field Crew](Gateway-Guidelines-for-Field-Crew) | Field Gateways |
 | [Gateway Troubleshooting](Gateway-Troubleshooting) | Field Gateways |
-| [EdgeVPN virtual addresses for gateway access](Gateway-Access) | EdgeVPN |
+| [Virtual addresses for gateway access](Gateway-Access) | EdgeVPN |
 
 #### FLARE Developer Documentation
 
