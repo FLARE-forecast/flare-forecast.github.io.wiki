@@ -101,6 +101,22 @@ We move the older observations (e.g., previous year observations) to separate le
 - **Legacy files**, `FCRmet_legacy_2018.csv`, `FCRmet_legacy_2019.csv`, etc., in `fcre-metstation-data-qaqc` branch:  
   [Legacy Files](https://github.com/FLARE-forecast/FCRE-data/tree/fcre-metstation-data-qaqc)
 
+### File Splitting Process
+
+File splitting should happen on the gateway itself to make sure the modified data files are not rewritten by unchanged data files from the gateways. To insure the process is not interrupted by new observations being added to the data files, the datalogger network interface can be taken down wile maintenance is ongoing and current data in local Git repositories needs to be synced with remote GitHub repositories.
+
+```sh
+sudo ip link set eno1 down
+/home/ubuntu/miscellaneous/gateways/git-maintenance/git-push.sh
+```
+
+After the file splitting is finished, the interface needs to be taken up again:
+
+```sh
+sudo ip link set eno1 up
+/home/ubuntu/miscellaneous/gateways/git-maintenance/git-push.sh
+```
+
 ### Split File Script
 The `split-file.sh` script removes the observations up to a timestamp from the original file and adds them plus the header rows to a new file.
 
