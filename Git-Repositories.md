@@ -101,6 +101,23 @@ We move the older observations (e.g., previous year observations) to separate le
 - **Legacy files**, `FCRmet_legacy_2018.csv`, `FCRmet_legacy_2019.csv`, etc., in `fcre-metstation-data-qaqc` branch:  
   [Legacy Files](https://github.com/FLARE-forecast/FCRE-data/tree/fcre-metstation-data-qaqc)
 
+### Split File Script
+The `split-file.sh` script removes the observations up to a timestamp from the original file and adds them plus the header rows to a new file.
+
+#### Script URL
+https://github.com/FLARE-forecast/miscellaneous/blob/main/gateways/git-maintenance/split-file.sh
+
+#### Script Usage
+```sh
+./split-file.sh <original_file> <new_file> <timestamp_pattern> <num_header_lines>
+```
+
+For instance:
+To move all the observations before 2025 to a legacy file considering the fact that we have 4 header rows:
+```sh
+./split-file.sh data.csv data_legacy.csv '2025-01-01 00:00:00' 4
+```
+
 #### Notes:  
 1. Keep in mind that **header rows should be present** in all files at the top, including current data files and legacy files.  
 2. The process of splitting files and separating the legacy files should happen **annually** after the data has been published to **EDI**.
