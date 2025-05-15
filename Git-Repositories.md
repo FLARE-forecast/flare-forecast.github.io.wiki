@@ -231,43 +231,43 @@ gh auth login
 ### 1. Make the Repository **Read-only**
 - Change the name of `FLARE-forecast/CCRE-data` to `FLARE-forecast/CCRE-data-archive` via GitHub **Settings > General > Repository name**.   
 - Make it **read-only** and **archive** it from **Settings > Danger Zone > Archive this repository**.
-### 2. Create a New Empty Repository  
-```sh
-gh repo create FLARE-forecast/CCRE-data-head --public --confirm
-```
-### 3. Clone the Original Repository
+### 2. Clone the Original Repository
 ```sh
 git clone https://github.com/FLARE-forecast/CCRE-data-archive
+for branch in $(git branch -r | grep -v '\->'); do
+  local_branch="${branch#origin/}"
+  
+  # Skip if branch is main or already exists locally
+  if [[ "$local_branch" == "main" ]] || git show-ref --verify --quiet "refs/heads/$local_branch"; then
+    echo "Skipping existing or default branch: $local_branch"
+    continue
+  fi
+
+  git checkout --track "$branch"
+done
 ```
-### 4. Push the Mirror Copy to the Newly Created Repository
+remove remote origin
 ```sh
-cd ccre-dam-data-head
-git remote set-url origin git@github.com:FLARE-forecast/CCRE-data-head.git
-git push --mirror
+git remote remove origin
 ```
-### 5. Create a Orphan Copy from Historical Branch 
+### 3. Create a Orphan Copy from Historical Branch 
 ```sh
 git switch ccre-dam-data
 git checkout --orphan ccre-dam-data-head
 ```
-### 6. Add All Files as a Single New Commit  
+### 4. Add All Files as a Single New Commit  
 ```sh
 git add .
 git commit -m "Initial purging commit for ccre-dam-data"
 ```
-### 7. Replace the Historical Branch
+### 5. Replace the Historical Branch
 ⚠ Warning: This command will **delete** branch. Make sure to perform this operation on the **new** repository. 
 ```sh
 git branch -D ccre-dam-data
-git push origin --delete ccre-dam-data
 git branch -m "ccre-dam-data-head" "ccre-dam-data"
 ```
-### 8. Push the New **No-History** Branch to Remote  
-```sh
-git push -u origin ccre-dam-data
-```
 
-### Repeat the Process for Another Branch  
+### 6. Repeat the Process for Another Branch  
 Example: Purging `annie-logs` without re-creating the empty repository:
 
 ```sh
@@ -278,14 +278,26 @@ git add .
 git commit -m "Initial purging commit for annie-logs-head"
 
 git branch -D annie-logs
-git push origin --delete annie-logs
 git branch -m "annie-logs-head" "annie-logs"
-
-git push -u origin annie-logs
-
+```
+### 2. Create a New Empty Repository  
+```sh
+gh repo create FLARE-forecast/CCRE-data-head --public --confirm
 ```
 
+### 7. Push the Purged Copy to the Newly Created Repository
+```sh
+git remote add origin https://github.com/FLARE-forecast/CCRE-data-head.git
 
+# make sure the default branch is main, replace main with whatever default branch's name
+git switch main
+git push origin main
+
+for branch in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
+  echo "Pushing branch: $branch"
+  git push origin "$branch"
+done
+```
 ### Final Steps  
 At the end of the process, we should have **two separate repositories**:  
 1. The original `FLARE-forecast/CCRE-data-archive`  
