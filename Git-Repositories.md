@@ -190,10 +190,18 @@ After these steps, the large file should be completely removed from your history
 The purpose is to create a **new shallow clone** of an existing large repo, purge the history, and just keep the latest commit (**HEAD**).  
 This process needs to be done for **each branch separately**.  
 
+Note: To prevent from git conflicts or any other fatal git errors regrading to data logger updates:
+- Turn the data logger interface down on the gateway before purging.
+- Run `/home/ubuntu/miscellaneous/gateways/git-maintenance/git-push.sh` to do lastest update.
+- Turn the push cron job down.
+
+
 In a nutshell, we need to:  
-1. Create a **new no-history clone** of the original repo.  
-2. Archive the **old repo**.  
-3. Use the **new repo** instead of the old one.  
+1. Duplicate a **mirror clone** from the original repo. 
+2. Create **orphan branches** to get rid of history in the new repo.
+2. Delete **historical branches** in the new repo.
+3. Archive the **old repo**.  
+4. Use the **new repo** instead of the old one.  
 
 For instance, here is the process for [CCRE-data](https://github.com/FLARE-forecast/CCRE-data):
 
@@ -220,70 +228,72 @@ gh --version
 ```sh
 gh auth login
 ```
-### 1. Create a New Empty Repository  
+### 1. Make the Repository **Read-only**
+- Change the name of `FLARE-forecast/CCRE-data` to `FLARE-forecast/CCRE-data-archive` via GitHub **Settings > General > Repository name**.   
+- Make it **read-only** and **archive** it from **Settings > Danger Zone > Archive this repository**.
+### 2. Create a New Empty Repository  
 ```sh
 gh repo create FLARE-forecast/CCRE-data-head --public --confirm
 ```
-### 2. Clone the Head of a Specific Branch  
-Example: Cloning `ccre-dam-data` to a new branch `ccre-dam-data-head`:
-
+### 3. Clone the Original Repository
 ```sh
-git clone --depth 1 --branch ccre-dam-data https://github.com/FLARE-forecast/CCRE-data ccre-dam-data-head
+git clone https://github.com/FLARE-forecast/CCRE-data-archive
 ```
-### 3. Change Directory to the Newly Cloned Branch  
+### 4. Push the Mirror Copy to the Newly Created Repository
 ```sh
-cd ccre-dam-data-head/
+cd ccre-dam-data-head
+git remote set-url origin git@github.com:FLARE-forecast/CCRE-data-head.git
+git push --mirror
 ```
-### 4. Re-initialize Git  
+### 5. Create a Orphan Copy from Historical Branch 
 ```sh
-rm -rf .git/
-git init
+git checkout --orphan ccre-dam-data-head
 ```
-### 5. Checkout to the Branch  
-```sh
-git checkout -b ccre-dam-data
-```
-### 6. Add Remote  
-```sh
-git remote add origin git@github.com:FLARE-forecast/CCRE-data-head.git
-```
-### 7. Add All Files as a Single New Commit  
+### 6. Add All Files as a Single New Commit  
 ```sh
 git add .
-git commit -m "Initial commit for ccre-dam-data"
+git commit -m "Initial purging commit for ccre-dam-data"
 ```
-### 8. Push the Commit to Remote  
+### 7. Replace the Historical Branch
+⚠ Warning: This command will **delete** branch. Make sure to perform this operation on the **new** repository. 
+```sh
+git branch -D ccre-dam-data
+git push origin --delete ccre-dam-data
+git branch -m "ccre-dam-data-head" "ccre-dam-data"
+```
+### 8. Push the New **No-History** Branch to Remote  
 ```sh
 git push -u origin ccre-dam-data
 ```
+
 ### Repeat the Process for Another Branch  
-Example: Cloning `annie-logs` without re-creating the empty repository:
+Example: Purging `annie-logs` without re-creating the empty repository:
 
 ```sh
-cd ..
-git clone --depth 1 --branch annie-logs https://github.com/FLARE-forecast/CCRE-data annie-logs-head
-cd annie-logs-head/
-
-rm -rf .git/
-git init
-git checkout -b annie-logs
-git remote add origin git@github.com:FLARE-forecast/CCRE-data-head.git
+git switch annie-logs
+git checkout --orphan annie-logs-head
 
 git add .
-git commit -m "Initial commit for annie-logs"
+git commit -m "Initial purging commit for annie-logs-head"
+
+git branch -D annie-logs
+git push origin --delete annie-logs
+git branch -m "annie-logs-head" "annie-logs"
+
 git push -u origin annie-logs
+
 ```
+
+
 ### Final Steps  
 At the end of the process, we should have **two separate repositories**:  
-1. The original `FLARE-forecast/CCRE-data`  
-2. The new **no-history** `FLARE-forecast/CCRE-data-head`  
+1. The original `FLARE-forecast/CCRE-data-archive`  
+2. The new `FLARE-forecast/CCRE-data-head` with **no-history** branches
 
-#### Rename the Original Repo  
-- Change the name of `FLARE-forecast/CCRE-data` to `FLARE-forecast/CCRE-data-archive` via GitHub **Settings > General > Repository name**.  
-- Make it **read-only** and **archive** it from **Settings > Danger Zone > Archive this repository**.  
 
 #### Rename the New Repo  
 - Change `FLARE-forecast/CCRE-data-head` to `FLARE-forecast/CCRE-data` and use it as the **main repo** from now on.  
+
 
 #### Update Cloned Repositories  
 Wherever the repo has been cloned (including on **gateways**), rename the local repo and clone the new repo:
