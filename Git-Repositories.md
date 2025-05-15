@@ -247,6 +247,7 @@ git push --mirror
 ```
 ### 5. Create a Orphan Copy from Historical Branch 
 ```sh
+git switch ccre-dam-data
 git checkout --orphan ccre-dam-data-head
 ```
 ### 6. Add All Files as a Single New Commit  
