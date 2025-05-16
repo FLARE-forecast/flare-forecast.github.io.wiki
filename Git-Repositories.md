@@ -280,12 +280,12 @@ git commit -m "Initial purging commit for annie-logs-head"
 git branch -D annie-logs
 git branch -m "annie-logs-head" "annie-logs"
 ```
-### 2. Create a New Empty Repository  
+### 7. Create a New Empty Repository  
 ```sh
 gh repo create FLARE-forecast/CCRE-data-head --public --confirm
 ```
 
-### 7. Push the Purged Copy to the Newly Created Repository
+### 8. Push the Purged Copy to the Newly Created Repository
 ```sh
 git remote add origin https://github.com/FLARE-forecast/CCRE-data-head.git
 
