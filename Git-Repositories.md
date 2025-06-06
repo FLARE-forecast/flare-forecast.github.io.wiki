@@ -194,7 +194,7 @@ Note: To prevent from git conflicts or any other fatal git errors regrading to d
 - Turn the data logger interface down on the gateway before purging.
 - Run `/home/ubuntu/miscellaneous/gateways/git-maintenance/git-push.sh` to do lastest update.
 - Turn the push cron job down.
-
+- Remeber resotre the group access on the new repository.
 
 In a nutshell, we need to:  
 1. Duplicate a **mirror clone** from the original repo. 
@@ -314,6 +314,9 @@ Wherever the repo has been cloned (including on **gateways**), rename the local 
 ```sh
 git clone https://github.com/FLARE-forecast/CCRE-data
 ```
+
+Also don't forget to add group access on the new repository as what the archived one has.
+
 ## Git Object File Empty Error  
 
 Gateways may experience a **Git error**:  
