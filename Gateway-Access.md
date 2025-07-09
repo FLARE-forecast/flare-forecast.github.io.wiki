@@ -15,6 +15,7 @@ Zoe (old) | Michael's test gw   | ---          | ---          | 10.10.1.2       
 Zoe2 (MK) | Michael's test gw   | ---          | 10.10.200.15 | 10.10.1.2        | dhcp                    | ---         | ---
 
 Notes:
+* The endpoint of js-front is `http://flarerevssh.faasr.io/`
 * The subnet mask for all the IP addresses is `255.255.255.0`.
 * Evio overlay name is `CIBR6`.
 * `eno1` is the interface closest to the power supply in the fitlet, and is used for data logger and field management via ssh from a laptop. Only one (laptop or data logger) can be connected at a time unless an Ethernet switch is used in the field.
