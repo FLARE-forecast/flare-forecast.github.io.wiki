@@ -1,4 +1,4 @@
-Gateway   | Location            | Evio IP      | Nebula IP    | eno1 IP (static) | enp1s0 (edge of device) | tnc0 IP     | Reverse SSH Port 
+Gateway   | Location            | Evio IP (deprecate)     | Nebula IP    | eno1 IP (static) | enp1s0 (edge of device) | tnc0 IP     | Reverse SSH Port 
 ---       | ---                 | ---          | ---          | ---              | ---                     | ---         | ---
 JS-front  | Jetstream 2         | 10.10.100.1  | ---          | 10.10.1.2        | ---                     | ---         | ---
 Mia       | FCRE Weir           | ---          | ---          | 10.10.1.2        | dhcp                    | 10.10.101.2 | ---
