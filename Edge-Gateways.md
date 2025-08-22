@@ -312,3 +312,11 @@ tmpfs                          	374M  4.0K  374M   1% /run/user/1000
 ```sh
 /home/ubuntu/miscellaneous/gateways/git-maintenance/git-garbage-collector.sh
 ```
+
+## Free space
+
+You can immediately free up space used by unreachable loose objects without requiring extra disk space. Run the following commands inside your repository:
+
+```sh
+git reflog expire --expire=now --expire-unreachable=now --all
+git prune --progress
