@@ -202,6 +202,7 @@ In a nutshell, we need to:
 2. Delete **historical branches** in the new repo.
 3. Archive the **old repo**.  
 4. Use the **new repo** instead of the old one.  
+5. Remember to add slack bot's token to repository secert. (Ask Zehua if you are not sure about it.)
 
 For instance, here is the process for [CCRE-data](https://github.com/FLARE-forecast/CCRE-data):
 
@@ -374,3 +375,9 @@ If the gateway **cannot recover** from a backlog, connect it to **faster interne
    - Run the **toggler** again.  
    - Choose `lora_radio` and toggle the module **status** to `enabled`.  
    - **Reboot** the gateway.  
+
+## Check tncattach status
+This command is an example to read the tnc log from 2025/09/15.
+```sh
+for file in /data/norvel-logs/tnc0/2025-09-15_*.pcap; do     echo "Reading $file";     tcpdump -r "$file"; done
+```
