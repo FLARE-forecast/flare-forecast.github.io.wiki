@@ -31,3 +31,8 @@ Gateway   | Location            | Evio IP      | Nebula IP    | eno1 IP (static)
 Carina    | FCRE Metstation     | 10.10.100.2  | 10.10.200.2  | 10.10.1.2        | dhcp                    | ---         | 60002
 Mia       | FCRE Catwalk        | 10.10.100.3  | 10.10.200.3  | 10.10.1.2        | dhcp                    | ---         | 60003
 Dianna    | Vahid's Fitlet      | 10.10.100.11 | 10.10.200.11 | ---              | ---                     | ---         | 60011
+
+
+Mia in lab
+<img width="379" height="169" alt="image" src="https://github.com/user-attachments/assets/9d36f5f6-cf27-4eed-9f80-b50c136c7f9c" />
+
