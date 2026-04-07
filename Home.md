@@ -87,4 +87,4 @@ Information for FLARE staff and developers:
 | [OpenWhisk Alarm](Install-alarm-package-in-Openwhisk) | OpenWhisk |
 
 #### Maintiance log
-[maintaince log](maintiance-log)
+[maintaince log](Maintiance-note)
