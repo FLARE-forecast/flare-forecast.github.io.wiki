@@ -25,13 +25,6 @@ The GitHub push task is defined in:
 ```text
 C:\CIBR\Push-Data-to-GitHub.xml
 ```
-After editing the XML, update the existing task with:
-```
-Register-ScheduledTask `
-    -TaskName "Push Data to GitHub" `
-    -Xml (Get-Content "C:\CIBR\Push-Data-to-GitHub.xml" -Raw -Encoding Unicode) `
-    -Force
-```
 For example, the following configuration runs the task every hour:
 ```
 <Repetition>
@@ -40,4 +33,11 @@ For example, the following configuration runs the task every hour:
 </Repetition>
 ```
 
+
 After editing the XML, update the existing task with:
+```
+Register-ScheduledTask `
+    -TaskName "Push Data to GitHub" `
+    -Xml (Get-Content "C:\CIBR\Push-Data-to-GitHub.xml" -Raw -Encoding Unicode) `
+    -Force
+```
