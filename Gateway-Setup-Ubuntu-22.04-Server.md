@@ -2,282 +2,504 @@
 
 **Notes:**
 
-We're storing scripts/configuration for edge gateways in the [miscellaneous](https://github.com/FLARE-forecast/miscellaneous) repo
+We're storing scripts/configuration for edge gateways in the [miscellaneous](https://github.com/FLARE-forecast/miscellaneous) repo.
 
-We're storing an encrypted [pwsafe](https://pwsafe.org/)-compatible file with various keys/configuration files in a private [Google drive folder](https://drive.google.com/drive/folders/1sSO4UIZR0fnqKW-99Tr79nsCv9WY4aa6)
+We're storing an encrypted [pwsafe](https://pwsafe.org/)-compatible file with various keys/configuration files in a private [Google drive folder](https://drive.google.com/drive/folders/1sSO4UIZR0fnqKW-99Tr79nsCv9WY4aa6). Or contact Zehua for this.
+
+**Workflow Overview:**
+
+- **Part 1 (On-Site Technician):** Install Ubuntu Server (including static IP setup on `eno1`/`eno2`), set up SSH, then run the bootstrap script to upgrade packages, install gateway tools, and start Nebula before handoff.
+- **Part 2 (Remote Maintainer):** Connect via Nebula SSH and complete all remaining OS, networking, VPN, FTP, and LoRa configuration remotely.
+
+---
+
+# Part 1: On-Site Technician Setup (OS, SSH, and Nebula)
+
+Complete this section on-site so the gateway is reachable over Nebula. Once the **Handoff Checklist** at the end of Part 1 is complete, hand the device over for remote configuration.
+
+> **Keyboard Tips for Ubuntu Server (No Mouse):**
+>
+> - Use the **`↑` / `↓` / `←` / `→` arrow keys** to move between options.
+> - Press **`Space`** to check or uncheck a box (`[X]`).
+> - Press **`Enter`** to select a button (such as **Done**, **Continue**, or **Save**).
+> - **Password typing in Linux:** When typing a password in the black terminal screen, **nothing will appear on screen (no dots or stars)**. This is normal — just type your password and press **`Enter`**.
+
+---
 
 ## Operating System Installation - Fitlet2
 
-Ubuntu Server 22.04 (64-bit)
+**Target OS:** Ubuntu Server 22.04 (64-bit)
 
-## Bios
+### What You Will Need
 
-### Initial setup: BIOS and Ubuntu Installation on SD Card
+1. A computer with the [Ubuntu Server 22.04 ISO image](https://releases.ubuntu.com/jammy/ubuntu-22.04.5-live-server-amd64.iso) downloaded.
+2. A USB flash drive with **4GB or more** space (all existing data on this USB drive will be erased).
+3. Software to write ("burn") the ISO image to the USB drive — e.g., [balenaEtcher](https://etcher.balena.io/) (graphical tool for Windows/macOS/Linux), or [`dd` on macOS](https://www.raspberrypi.org/documentation/installation/installing-images/mac.md).
+4. A blank **micro-SD card** with **64GB or more** space.
+5. An Ethernet cable connected to the Internet (DHCP).
+6. A USB keyboard, USB mouse (optional), and an HDMI cable connected to a monitor.
 
-What you will need:  
+## Create the Ubuntu Installation USB Drive (Windows - UltraISO)
 
-1- A computer with the ISO image of Ubuntu 22.04 downloaded.  
-2- A USB drive with 4GB or more space to "burn" this ISO image from your computer. Note: this device will be erased and overwritten with the ISO image.   
-3- Software in your computer to "burn" the ISO image to the USB disk; this depends on your O/S. [Here's one example of using dd with MacOS](https://www.raspberrypi.org/documentation/installation/installing-images/mac.md).  
-4- A blank micro-SD card with 64GB or more space.  
-5- An Ethernet cable that provides a connection to the Internet using DHCP  
+*(On macOS, follow [this `dd` guide](https://www.raspberrypi.org/documentation/installation/installing-images/mac.md) instead.)*
 
-Detailed steps:  
+1. Download the [Ubuntu Server 22.04 ISO image](https://releases.ubuntu.com/jammy/ubuntu-22.04.5-live-server-amd64.iso) to your Windows computer.
+2. Download and install [UltraISO](https://www.ultraiso.com/download.html). *(The free trial is enough — when it opens, click **Continue to Try**.)*
+3. Plug your USB flash drive (**4GB or more**) into your computer. **Warning:** everything currently on this USB drive will be erased.
+4. **Right-click** the **UltraISO** icon on your Desktop or Start menu and click **Run as administrator** (click **Yes** if Windows asks for permission). *(This is required so UltraISO can write to the USB drive.)*
+5. In the top menu bar of UltraISO, click **File** -&gt; **Open...** (or press **`Ctrl + O`**).
+6. Find and select the downloaded Ubuntu Server 22.04 `.iso` file, then click **Open**.
+7. In the top menu bar, click **Bootable** -&gt; **Write Disk Image...**.
+8. In the **Write Disk Image** window:
+   - **Disk Drive:** Double-check that your **USB flash drive** is selected (verify the drive letter and size so you do not erase another drive).
+   - **Write Method:** Leave it set to **`USB-HDD+`** (default).
+   - Click **Write**.
+9. When the warning popup says all data on the USB drive will be lost, click **Yes** to start burning.
+10. Wait until the progress bar reaches **100%** and the log box says **"Burn successful!"** (or **"Write completed"**).
+11. Click **Close**, exit UltraISO, and safely eject the USB drive from Windows before unplugging it.
 
-1- [Download the Ubuntu Server 22.04 image to your computer.](https://ubuntu.com/download/server)  
-2- Write the ISO image to the USB drive on your computer.  
-3- Once the ISO image write is complete, remove the USB drive from your computer, and connect it to one of the USB ports of the fitlet2.  
-4- Make sure the fitlet2 is powered off. Insert the blank SD card into the gateway.  Note: if you are using a SanDisk device, the colored/labeled side of the micro SD card should be facing the bottom of the fitlet2; make sure you insert until it latches.  
-5- Connect USB mouse and keyboard to the fitlet2, and a cable to connect its HDMI output to a monitor, and the Ethernet cable. The instructions here assume you connected the Ethernet cable to the fitlet on the interface closest to the edge of the device (which is going to be enp1s0 during installation)  
-6- Power up the gateway, and press ESC on the keyboard during the fitlet2 splash screen to bring the BIOS menu.  
-7- Under Main, use the down arrows to go to OS Selection. Hit Enter and select Linux.  
-8- Use the right arrow to go to Boot menu.  
-9- Change "Setup Prompt Timeout" to 1.  
-10- Use up/down arrows to navigate to "Fixed Boot Order Priorities" and click Enter to select boot order #1 to #6 as follows.  
-Boot Option #1 USB HDD  
-Boot Option #2 USB CD/DVD  
-Boot Option #3 USB Key  
-Boot Option #4 SD  
-Boot Option #5 HDD  
-Boot Option #6 Network.  
-11- Use right arrow to select "Save & Exit".  
-12- You should see a GRUB window; use the down arrow to select "Try or Install Ubuntu Server".  
-13- After some initialization, the Ubuntu installation user interface will show up.  
-14- Select English  
-15- If it prompts to update the installer, select the default (Continue without updating).  
-16- Select English, English (US) keyboard; Done.  
-17- Use the up arrow and space bar to select "Ubuntu Server (minimized)", Done.  
-18- The enp1s0 Ethernet network interface should  be listed as an interface this server can use, and it should show a DHCP-configured address. Check that the information is correct. Click on Done.  
-19- The next screen asks for a proxy address; skip that by pressing Done.  
-20- Also skip by pressing Done for mirror address.  
-21- Leave "Use an entire disk" selected, and leave the default local disk selected - this will be your SD card (the name may vary depending on which SD card you use). Make sure you select the SD card as local disk - do not install on the FLEXXON_M2! Click Done.  
-22- In the next screen you should see two devices: ubuntu-vg (new) and the FLEXXON_M2. Verify this is correct, click Done.  
-23- In the "Confirm destructive action" (which means you'll overwrite the SD-card, which is ok); use down arrow then Continue.  
-24- Enter server name, user name and password; **Note** make sure you store username and password in a password manager in your computer, so you can retrieve it later; Continue.  
-25- Click Continue to "skip for now" upgrade to Ubuntu Pro.  
-26- Use the space bar to select "Install OpenSSH Server"; navigate down to Done.  
-27- In "Featured Server Snaps", skip and navigate down to Done.  
-28- Now wait... After the installation is complete, power off the fitlet2.   
-29- Remove the USB drive, but keep the SD card in the fitlet2.  
-30- Power up the fitlet2 - it should now boot from the SD card.
+### Step-by-Step Setup (Fitlet2)
 
-### Bios Update
+#### A. Prepare the Hardware
 
-**Optional - when in doubt, do not try this!** if you need to update the BIOS, information is available [here](http://www.fit-pc.com/wiki/index.php?title=Fitlet2:_BIOS_Update).
+1. Download the [Ubuntu Server 22.04 ISO image](https://releases.ubuntu.com/jammy/ubuntu-22.04.5-live-server-amd64.iso) to your computer and write it to the USB drive.
+2. Safely eject the USB drive from your computer and plug it into any USB port on the **fitlet2**.
+3. Make sure the fitlet2 is **powered off**. Insert the blank micro-SD card into the fitlet2's SD card slot until it clicks/latches. *(Tip: On a SanDisk micro-SD card, the colored/labeled side faces the bottom of the fitlet2.)*
+4. Connect the USB keyboard, HDMI monitor cable, and Internet Ethernet cable to the fitlet2.
+   - **Which Ethernet port?** Plug the Internet Ethernet cable into the port **closest to the edge** of the fitlet2 (this port will show up as `enp1s0`). Leave the port next to the power cable (`eno1`) unplugged for now.
+
+#### B. Configure BIOS
+
+5. Press the power button on the fitlet2, then immediately press the **`ESC`** key repeatedly during the fitlet2 splash screen until the **BIOS menu** appears.
+6. In the **Main** tab, press **`↓`** to highlight **OS Selection**, press **`Enter`**, select **Linux**, and press **`Enter`**.
+7. Press **`→`** to switch to the **Boot** tab.
+8. Press **`↓`** to highlight **Setup Prompt Timeout**, press **`Enter`**, type **`1`**, and press **`Enter`**.
+9. Press **`↓`** to highlight **Fixed Boot Order Priorities** and press **`Enter`**. Set Boot Options #1 through #6 in this exact order (highlight each one, press **`Enter`**, choose the item, press **`Enter`**):
+   - Boot Option #1: **USB HDD**
+   - Boot Option #2: **USB CD/DVD**
+   - Boot Option #3: **USB Key**
+   - Boot Option #4: **SD**
+   - Boot Option #5: **HDD**
+   - Boot Option #6: **Network**
+10. Press **`ESC`** once if needed to return to the top menu bar, then press **`→`** to go to **Save & Exit**. Highlight **Save Changes and Exit** and press **`Enter`** (press **`Enter`** again on **Yes**).
+
+#### C. Install Ubuntu Server 22.04
+
+11. On the black **GRUB** menu, use **`↓`** / **`↑`** to highlight **Try or Install Ubuntu Server** and press **`Enter`**.
+12. Wait for the installer to load. On the **Language** screen, highlight **English** and press **`Enter`**.
+13. If an **Installer update available** screen appears, leave **Continue without updating** highlighted and press **`Enter`**.
+14. On **Keyboard configuration**, leave **English (US)** selected, press **`↓`** to highlight **Done**, and press **`Enter`**.
+15. On **Choose type of install**, press **`↑`** to highlight **Ubuntu Server (minimized)**, press **`Space`** so **`(X)`** appears next to it, press **`↓`** to **Done**, and press **`Enter`**.
+16. On **Network connections**, check the Internet port and configure them:
+    - Verify that `enp1s0` (the Internet port, on the outside) already shows an IP address next to `DHCPv4`.
+    - Now configure **`eno1`** (the port right next to the power cable):
+    1. Use **`↑`** / **`↓`** to highlight **`eno1`** and press **`Enter`**.
+    2. Highlight **Edit IPv4** and press **`Enter`**.
+    3. Highlight **IPv4 Method**, press **`Enter`**, select **Manual**, and press **`Enter`**.
+    4. Fill in the fields (press **`↓`** to move to the next box):
+       - **Subnet:** `10.10.1.0/24`
+       - **Address:** `10.10.1.2`
+       - **Gateway:** *(leave completely blank)*
+       - **Name servers:** `8.8.8.8, 8.8.4.4`
+    5. Press **`↓`** to highlight **Save** and press **`Enter`**.
+       - Press **`↓`** to highlight **Done** and press **`Enter`**.
+17. On **Configure proxy**, leave it blank, highlight **Done**, and press **`Enter`**.
+18. On **Configure Ubuntu archive mirror**, leave the default, highlight **Done**, and press **`Enter`**.
+19. On **Guided storage configuration** (choosing where to install Ubuntu):
+    - Leave **`[X] Use an entire disk`** checked.
+    - Check the disk selected below it: make sure it is your **micro-SD card** (its size should match the SD card you inserted, e.g., ~64GB or ~128GB; the name varies by brand).
+    - **Important:** Do **NOT** select the built-in internal drive (its name contains **`FLEXXON_M2`**) — that drive is reserved for data storage.
+    - Highlight **Done** and press **`Enter`**.
+20. On **Storage configuration** (summary screen):
+    - Confirm that the new Ubuntu system (**`ubuntu-vg (new)`**) is being created on your **SD card**, while **`FLEXXON_M2`** is listed separately and untouched.
+    - If `FLEXXON_M2` is being erased, highlight **Back** and re-select the SD card. Otherwise, highlight **Done** and press **`Enter`**.
+21. On **Confirm destructive action** (erasing the blank SD card), press **`↓`** to highlight **Continue** and press **`Enter`**.
+22. On **Profile setup**, fill in:
+    - **Your name:** `ubuntu`
+    - **Your server's name:** *(enter the gateway name given by the project lead)*
+    - **Pick a username:** `ubuntu`
+    - **Choose a password / Confirm your password:** *(choose a strong password and **write it down / save it in a password manager** — you will need to share it during handoff)*
+    - Highlight **Done** and press **`Enter`**.
+23. On **Upgrade to Ubuntu Pro**, leave **Skip for now** selected, highlight **Continue**, and press **`Enter`**.
+24. On **SSH Setup**, press **`Space`** so **`[X]`** appears next to **Install OpenSSH server**. Press **`↓`** to highlight **Done** and press **`Enter`**.
+25. On **Featured Server Snaps**, do not select anything; press **`↓`** to highlight **Done** and press **`Enter`**.
+26. Wait for the installation to finish (this may take several minutes). Once you see **Reboot Now** at the bottom, power off the fitlet2 (or select **Reboot Now**, wait for it to shut down/restart, then power off).
+27. **Unplug the USB installation drive**, but **leave the micro-SD card inserted**.
+28. Press the power button to turn the fitlet2 back on — it will now boot into Ubuntu from the SD card.
+
+### BIOS Update (Fitlet2)
+
+**Optional — when in doubt, do NOT do this!** Instructions are [here](http://www.fit-pc.com/wiki/index.php?title=Fitlet2:_BIOS_Update).
+
+---
 
 ## Operating System Installation - Fitlet3
 
-Ubuntu Server 22.04 (64-bit)
+**Target OS:** Ubuntu Server 22.04 (64-bit)
 
-### FItlet3 SD card swap
-- if you need to boot from 2 separate SD cards (as in toggle between the two SD cards), then the following steps need to be taken.  
-- The USB SD card reader is called [USB Hard Disk] in BIOS->Boot->Fixed Boot Order Priorities   
+### Fitlet3 SD Card Swap (Reference Only)
 
-### To swap SD cards:   
-1. Remove previous SD card and insert new one   
-2. Navigate to BIOS -> BOOT -> UEFI USB Hard Disk Drive BBS Priorities -> Boot Option #1    
-3. If Boot Option #1 is set to disable, then change it to Ubuntu/name of OS.   
-4. Save and Exit, Fitlet3 should now boot from this new SD card.  
+- If you ever need to switch between two SD cards on a Fitlet3, the USB SD card reader appears as **`[USB Hard Disk]`** under `BIOS -> Boot -> Fixed Boot Order Priorities`.
+- To swap SD cards:
+  1. Remove the old SD card and insert the new one.
+  2. Enter BIOS (`ESC`), go to **`BOOT -> UEFI USB Hard Disk Drive BBS Priorities -> Boot Option #1`**.
+  3. If Boot Option #1 is **Disabled**, press **`Enter`** and change it to **Ubuntu** (the OS name).
+  4. Go to **Save & Exit**, select **Save Changes and Exit**, and press **`Enter`**.
 
-## Bios
+### What You Will Need
 
-### Initial setup: BIOS and Ubuntu Installation on SD Card
+1. A computer with the [Ubuntu Server 22.04 ISO image](https://releases.ubuntu.com/jammy/ubuntu-22.04.5-live-server-amd64.iso) downloaded.
+2. A USB flash drive with **4GB or more** space (all existing data on this USB drive will be erased).
+3. Software to write ("burn") the ISO image to the USB drive — e.g., [balenaEtcher](https://etcher.balena.io/), or [`dd` on macOS](https://www.raspberrypi.org/documentation/installation/installing-images/mac.md).
+4. A blank **micro-SD card** with **64GB or more** space **and a USB SD card reader** (referred to together below as the "SD card").
+5. An Ethernet cable connected to the Internet (DHCP).
+6. A USB keyboard and an HDMI cable connected to a monitor.
 
-What you will need:  
+### Step-by-Step Setup (Fitlet3)
 
-1- A computer with the ISO image of Ubuntu 22.04 downloaded.  
-2- A USB drive with 4GB or more space to "burn" this ISO image from your computer. Note: this device will be erased and overwritten with the ISO image.   
-3- Software in your computer to "burn" the ISO image to the USB disk; this depends on your O/S. [Here's one example of using dd with MacOS](https://www.raspberrypi.org/documentation/installation/installing-images/mac.md).  
-4- A blank micro-SD card with 64GB or more space and a USB SD card reader (we will call this SD card + USB SD card reader combination just an SD card for readability).
-5- An Ethernet cable that provides a connection to the Internet using DHCP  
+#### A. Prepare the Hardware
 
-Detailed steps:  
+1. Download the [Ubuntu Server 22.04 ISO image](https://releases.ubuntu.com/jammy/ubuntu-22.04.5-live-server-amd64.iso) to your computer and write it to the USB drive.
+2. Safely eject the USB drive from your computer and plug it into a USB port on the **fitlet3**.
+3. Make sure the fitlet3 is **powered off**. Insert the micro-SD card into the USB SD card reader and plug the reader into another USB port on the fitlet3.
+4. Connect the USB keyboard, HDMI monitor cable, and Internet Ethernet cable to the fitlet3.
+   - **Which Ethernet port?** Plug the Internet Ethernet cable into the port **furthest from the edge** of the fitlet3 (this port will show up as `enp1s0`). Leave the port closest to the edge (`eno2`) unplugged for now.
 
-1- [Download the Ubuntu Server 22.04 image to your computer.](https://ubuntu.com/download/server)  
-2- Write the ISO image to the USB drive on your computer.  
-3- Once the ISO image write is complete, remove the USB drive from your computer, and connect it to one of the USB ports of the fitlet3.  
-4- Make sure the fitlet3 is powered off. Insert the SD card into the gateway.  
-5- Connect USB keyboard to the fitlet3, and a cable to connect its HDMI output to a monitor, and the Ethernet cable. The instructions here assume you connected the Ethernet cable to the fitlet3 on the interface furthest from the edge of the device (which is going to be enp1s0 during installation)  
-6- Power up the gateway, and press ESC on the keyboard during the fitlet3 splash screen to bring up the BIOS menu.  
-7- Use the right arrow to go to Boot menu.  
-8- Change "Setup Prompt Timeout" to 1.  
-9- Use up/down arrows to navigate to "Fixed Boot Order Priorities" and click Enter to select boot order #1 to #6 as follows.  
-Boot Option #1 USB HDD (installation USB drive)   
-Boot Option #2 USB CD/DVD  
-Boot Option #3 USB Key  
-Boot Option #4 SD  
-Boot Option #5 HDD/SSD (internal drive)   
-Boot Option #6 Network.    
-10- Use right arrow to select "Save & Exit".  
-11- Select 'Save Changes and Exit' option.   
-12- You should see a GRUB window; use the down arrow to select "Try or Install Ubuntu Server".  
-13- After some initialization, the Ubuntu installation user interface will show up.  
-14- Select English  
-15- If it prompts to update the installer, select the default (Continue without updating).  
-16- Select English, English (US) keyboard; Done.  
-17- Use the up arrow and space bar to select "Ubuntu Server (minimized)", Done.  
-18- The enp1s0 Ethernet network interface should  be listed as an interface this server can use, and it should show a DHCP-configured address. Check that the information is correct. Click on Done.  
-19- The next screen asks for a proxy address; skip that by pressing Done.  
-20- Also skip by pressing Done for mirror address.  
-21- Leave "Use an entire disk" selected, and leave the default local disk selected - this will be your SD card (the name may vary depending on which SD card you use, but should be a mass storage device). Make sure you select the SD card as local disk - do not install on the NVMe drive! Click Done.   
-21 - Leave "Use an entire disk" selected, and select the SD card as local disk (name of the SD card should have "Mass Storage Device" in it). Make sure you select the SD card as local disk - do not install on the NVMe drive! Click Done.  
-22- In the next screen you should see 2+ devices: ubuntu-vg (new), your USB install drive, and any local drives on the fitlet3. Verify this is correct, click Done.  
-23- In the "Confirm destructive action" (which means you'll overwrite the SD-card, which is ok); use down arrow then Continue.  
-24- Enter server name, user name and password; **Note** make sure you store username and password in a password manager in your computer, so you can retrieve it later; Continue.  
-25- Click Continue to "skip for now" upgrade to Ubuntu Pro.  
-26- Use the space bar to select "Install OpenSSH Server"; navigate down to Done.  
-27- In "Featured Server Snaps", skip and navigate down to Done.  
-28- Now wait... After the installation is complete, select Reboot Now.
-29- Once the fitlet3 powers back on and displays the GRUB menu, power the fitlet3 off.   
-30- Remove the USB drive, but keep the SD card in the fitlet3.  
-31- Power up the fitlet3 - it should now boot from the SD card.
+#### B. Configure BIOS
 
-### Bios Update
+5. Press the power button on the fitlet3, then immediately press the **`ESC`** key repeatedly during the fitlet3 splash screen until the **BIOS menu** appears.
+6. Press **`→`** to switch to the **Boot** tab.
+7. Press **`↓`** to highlight **Setup Prompt Timeout**, press **`Enter`**, type **`1`**, and press **`Enter`**.
+8. Press **`↓`** to highlight **Fixed Boot Order Priorities** and press **`Enter`**. Set Boot Options #1 through #6 in this exact order:
+   - Boot Option #1: **USB HDD** (installation USB drive)
+   - Boot Option #2: **USB CD/DVD**
+   - Boot Option #3: **USB Key**
+   - Boot Option #4: **SD**
+   - Boot Option #5: **HDD/SSD** (internal drive)
+   - Boot Option #6: **Network**
+9. Press **`ESC`** if needed, then press **`→`** to go to **Save & Exit**. Highlight **Save Changes and Exit** and press **`Enter`** (press **`Enter`** again on **Yes**).
 
-**Optional - when in doubt, do not try this!** if you need to update the BIOS, information is available [here](https://www.fit-pc.com/wiki/index.php?title=Fitlet3:_BIOS_Update).
+#### C. Install Ubuntu Server 22.04
 
-## Access via SSH
+10. On the black **GRUB** menu, use **`↓`** / **`↑`** to highlight **Try or Install Ubuntu Server** and press **`Enter`**.
+11. Wait for the installer to load. On the **Language** screen, highlight **English** and press **`Enter`**.
+12. If an **Installer update available** screen appears, leave **Continue without updating** highlighted and press **`Enter`**.
+13. On **Keyboard configuration**, leave **English (US)** selected, press **`↓`** to highlight **Done**, and press **`Enter`**.
+14. On **Choose type of install**, press **`↑`** to highlight **Ubuntu Server (minimized)**, press **`Space`** so **`(X)`** appears next to it, press **`↓`** to **Done**, and press **`Enter`**.
+15. On **Network connections**, check the Internet port and configure the maintenance port (`eno2`):
+    - Verify that **`enp1s0`** (the Internet port) already shows an IP address next to `DHCPv4`.
+    - Now configure **`eno2`** (the port closest to the edge of the fitlet3):
+    1. Use **`↑`** / **`↓`** to highlight **`eno2`** and press **`Enter`**.
+    2. Highlight **Edit IPv4** and press **`Enter`**.
+    3. Highlight **IPv4 Method**, press **`Enter`**, select **Manual**, and press **`Enter`**.
+    4. Fill in the fields (press **`↓`** to move to the next box):
+       - **Subnet:** `10.10.1.0/24`
+       - **Address:** `10.10.1.2`
+       - **Gateway:** *(leave completely blank)*
+       - **Name servers:** `8.8.8.8, 8.8.4.4`
+    5. Press **`↓`** to highlight **Save** and press **`Enter`**.
+       - Press **`↓`** to highlight **Done** and press **`Enter`**.
+16. On **Configure proxy**, leave it blank, highlight **Done**, and press **`Enter`**.
+17. On **Configure Ubuntu archive mirror**, leave the default, highlight **Done**, and press **`Enter`**.
+18. On **Guided storage configuration** (choosing where to install Ubuntu):
+    - Leave **`[X] Use an entire disk`** checked.
+    - Select your **micro-SD card (in the USB card reader)** — its name usually contains **`Mass Storage Device`** and its size should match the SD card you inserted (e.g., ~64GB or ~128GB).
+    - **Important:** Do **NOT** select the built-in internal drive (its name contains **`NVMe`**), and do **NOT** select the Ubuntu installation USB drive.
+    - Highlight **Done** and press **`Enter`**.
+19. On **Storage configuration** (summary screen):
+    - Confirm that the new Ubuntu system (**`ubuntu-vg (new)`**) is being created on your **SD card**, while the USB installation drive and the built-in drive (**`NVMe`**) remain separate and untouched.
+    - If anything looks wrong, highlight **Back** and re-select the SD card. Otherwise, highlight **Done** and press **`Enter`**.
+20. On **Confirm destructive action** (erasing the blank SD card), press **`↓`** to highlight **Continue** and press **`Enter`**.
+21. On **Profile setup**, fill in:
+    - **Your name:** `ubuntu`
+    - **Your server's name:** *(enter the gateway name given by the project lead)*
+    - **Pick a username:** `ubuntu`
+    - **Choose a password / Confirm your password:** *(choose a strong password and **write it down / save it in a password manager** — you will need to share it during handoff)*
+    - Highlight **Done** and press **`Enter`**.
+22. On **Upgrade to Ubuntu Pro**, leave **Skip for now** selected, highlight **Continue**, and press **`Enter`**.
+23. On **SSH Setup**, press **`Space`** so **`[X]`** appears next to **Install OpenSSH server**. Press **`↓`** to highlight **Done** and press **`Enter`**.
+24. On **Featured Server Snaps**, do not select anything; press **`↓`** to highlight **Done** and press **`Enter`**.
+25. Wait for the installation to finish, then highlight **Reboot Now** and press **`Enter`**.
+26. When the fitlet3 restarts and shows the **GRUB** menu, press the power button to **power it off**.
+27. **Unplug the USB installation drive**, but **leave the SD card (and its USB reader) plugged in**.
+28. Press the power button to turn the fitlet3 back on — it will now boot into Ubuntu from the SD card.
 
-Since Ubuntu Server doesn't have a graphical user interface, to make the rest of the process easier, instead of accessing the gateway directly and typing the rest of the commands in Terminal on the gateway, you should find out the IP address of the gateway and establish an SSH connection to that via another computer that has a graphical user interface. Then you can access the gateway through that machine and access this documentation via the web browser on the second machine and copy and paste the commands to the gateway.
+### BIOS Update (Fitlet3)
 
-### Get IP Address
+**Optional — when in doubt, do NOT do this!** Instructions are [here](https://www.fit-pc.com/wiki/index.php?title=Fitlet3:_BIOS_Update).
 
-Find the IP address of the gateway from the list of network interfaces:
+---
 
+## Local Access via SSH (Recommended for On-Site Setup)
+
+Instead of typing long commands directly on the gateway's monitor, you will connect your laptop to the gateway with an Ethernet cable so you can copy and paste commands from this guide.
+
+### Step 1: Install and Start OpenSSH on the Gateway
+
+On the gateway's keyboard and monitor:
+
+1. When you see `login:`, type `ubuntu` and press **`Enter`**.
+2. Type the `ubuntu` password you created and press **`Enter`** *(nothing will appear on screen while typing — this is normal)*.
+3. Type the following commands one by one (press **`Enter`** after each line; enter your password if asked for `[sudo] password for ubuntu:`):
+
+```bash
+sudo apt update -y
+sudo apt install -y openssh-server
+sudo systemctl enable --now ssh
+sudo systemctl status ssh
 ```
+
+- You should see green text saying **`active (running)`**. Press **`q`** to exit the status screen.
+
+4. Verify that `10.10.1.2` is set on `eno1` (Fitlet2) or `eno2` (Fitlet3):
+
+```bash
 ip a
 ```
 
-### Access the Gateway via SSH
+- Look for `inet 10.10.1.2/24` under `eno1` (Fitlet2) or `eno2` (Fitlet3).
+- **Only if `10.10.1.2` is missing** (for example, if you skipped configuring it during Ubuntu installation), run the block below — **for Fitlet3, change `eno1:` to `eno2:`**:
 
-Connect to the gateway via SSH from the terminal on the second machine:
-
-```
-ssh ubuntu@<gateway_ip_address>
-```
-
-## Upgrade Ubuntu
-
-When asked for which services to restart, enter 11 for none of the above
-
-```
-sudo apt update -y
-sudo apt upgrade -y
-sudo apt dist-upgrade -y
-sudo apt autoremove -y
-```
-
-## Install required tools and packages
-
-```
-sudo apt install -y vim iputils-ping psmisc cron tcpdump curl vsftpd ftp git autossh bash-completion apparmor-utils iptables
-sudo wget https://github.com/mikefarah/yq/releases/latest/download/yq_linux_amd64 -O /usr/bin/yq &&\
-    sudo chmod +x /usr/bin/yq
+```bash
+sudo tee /etc/netplan/99_config.yaml << 'EOF'
+network:
+  version: 2
+  renderer: networkd
+  ethernets:
+    eno1:
+      dhcp4: no
+      addresses: [10.10.1.2/24]
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
+EOF
+sudo chmod 600 /etc/netplan/99_config.yaml
+sudo netplan apply
 ```
 
-**Note:** [yq snap notes when running with sudo](https://github.com/mikefarah/yq#snap-notes)
+### Step 2: Connect Your Laptop to the Gateway
+
+1. Keep the gateway's Internet port (`enp1s0`) plugged into the Internet.
+2. Plug an Ethernet cable from your laptop directly into:
+   - **Fitlet2:** **`eno1`** (the Ethernet port right next to the power cable)
+   - **Fitlet3:** **`eno2`** (the Ethernet port closest to the edge of the device)
+
+### Step 3: Set a Temporary Static IP (`10.10.1.3`) on Your Laptop
+
+- **On Windows 10 / 11:**
+  1. Click the **Start** button -&gt; **Settings** (gear icon) -&gt; **Network & internet** -&gt; **Ethernet**.
+  2. Next to **IP assignment**, click **Edit**.
+  3. Change the dropdown from *Automatic (DHCP)* to **Manual**, then switch **IPv4** to **On**.
+  4. Type **IP address:** `10.10.1.3`
+  5. Type **Subnet mask:** `255.255.255.0` *(if it asks for Subnet prefix length instead, type `24`)*.
+  6. Leave **Gateway** and **DNS** blank, then click **Save**.
+- **On macOS:**
+  1. Click the **Apple menu ()** at the top-left -&gt; **System Settings** -&gt; **Network**.
+  2. Click your **Ethernet** (or **USB LAN**) connection, then click **Details...** -&gt; **TCP/IP**.
+  3. Change **Configure IPv4** to **Manually**.
+  4. Type **IP address:** `10.10.1.3` and **Subnet mask:** `255.255.255.0`.
+  5. Leave **Router** blank, then click **OK**.
+
+### Step 4: Log in to the Gateway via SSH from Your Laptop
+
+1. Open a terminal on your laptop:
+   - **Windows:** Press the **`Windows`** key, type `PowerShell`, and press **`Enter`**.
+   - **macOS:** Press **`Cmd + Space`**, type `Terminal`, and press **`Enter`**.
+2. Type the following command and press **`Enter`**:
+
+```bash
+ssh ubuntu@10.10.1.2
+```
+
+3. The first time you connect, it will ask: `Are you sure you want to continue connecting (yes/no/[fingerprint])?` — type **`yes`** and press **`Enter`**.
+4. Type the gateway's `ubuntu` password and press **`Enter`**. You are now logged into the gateway and can copy-paste all remaining commands!
+
+---
+
+## Install SSH Keys
+
+In your **SSH terminal window** (logged into the gateway), copy and paste the entire block below, then press **`Enter`**:
+
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+cat << 'EOF' >> ~/.ssh/authorized_keys
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC0F2x12xyL357P/JiTZzlsa6Kfe4PL07VyW/xf7iocG/1YoZd3QOIpFJ1x4YIMA0YU2VoSi9tecE2mzbudcIm06VbpeXc59fMp5UH0KY8DpSzpk58eLvB78UOsMQ99swiTqYexUHqEfPaEmJfgkwkPvgzuKIcmJkRZuRGb7LurfxTXv5kGSJTJmdhWwSfdAgCJhTzzvGBYFzoC2SkvCsc8O6EGXKRdnoReJ0kSTI8bv2n7cAkMW5LQZPCxEAPsHb2fEbeU3kXqYJV025rWb1Xllp2fyIfy9dzUJP9IOAwdMDFBB+on2HF629DHD879MbkOWmC2/N2tcJ38SRQc8TPNKuiRrfsiuFjNvkghrhSsDYsYLWkP3gpDJkCMjos3To+hamKml3RnfGayPECUSM551kE3ClXwYqUuq9iiaJaMI3UAzKqVRYcO0V4/S20H8hq9vWJjWqw8vJzqzMETrf412a/izvI31LMFNnBa+Il5Z7bxLDsmnMQxsihwuk7i19M= renato@Renatos-MacBook-Pro-2.local
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDP+asvQUgZkgyF5Ov9kOn2RNdYpGNkHvlCVdvyo7SIyal3w6xKrnEDscdvNnnf7pifhTDDEY32/sX05C4hACSD0eT9gHdzzi1rDSFPSGaXqcDL4YYV22h/zwF0AQ/yIKSvegfD2Ko8h3viXLl1ziVvO6ygr5jylwTI2LjzF2adfi4wfm98Hj+W56utyjhCCmzJ79IdDLQLuaspgEFasr/yjLat7g/B24rcm8i1YpIWI4BcU8dDvFAQgCoLpOO+2fg5VOoVoAA6oQbAhl1bXiDgAjJFNhig0t6utYCU0o6MS+HQnZF9Ag3xUnOw+MXXn35oks3Ula9zWH84JquURSS94MG7TptRdHmnBBix0UERridsjbSEZiwj/SZTNxwsIpij1Qyp6O0m4Trc+oVpYqREDGMHG5WsQE+fcX07IH1erlpGOMPf0Oh1MJX9A5ytcmF6G5WddnCN8UKaMqdbu24pO9v51QD1tWTI8P5bQp3zee8QFfZMsYkYU6Ac2H9wuaE= vd@cyrus
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDTf1GNFsGaG5iW2JycihXPL+aqVe3HkxUWlnWiQVtXBR7dijTQbDhx0B7D/QreVK57LEyKJsxP3UQhbS+fIwjS2FNV+rXCRpA6SSm7B9O0x+18chEpJx5G9vGHZOP5W+6HAU2jxpSpfPu3V9tdAfc1wkyZZSUs0t6vnD+BLOPxp6xGz+4FbuV0zB6OQvxk+PusPYwkeWxBQko/uDOg5peLPOmwRGNzGCfJ7Bdxgo9gAeUsUzXh1ntKisI6PcHepgZ5Hg7PQS1FA8IYcyTQbvB5say5mgooyFjCXFtzj6WfFDsonhfG2XZFdVv2JY98241jHdC7CmaHOlI6C07yNBxj ubuntu@rightly-merry-cougar
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDOVrpmTBwRZczE4CMIEx68dzsCCnM3EZ6txU82ldkzD4dx+xQSSqP7wB940sCwrUPAlvgc5z1dCMenh03WArNlxHGZgv0gATDvM8TzTtG8mnvVXDKS7OuC8Tmy83INkQI6WbkE8mhQt4sMXwKgHzgUHEr+t5SeKasRJcrT1N083jS87g2XU0v6Ugo9YVsA4mukwTxMaCkt7kIifdWkoib1ZmHyErfZn0Qr8TMuL2v5fE7ITD1X642+rpGqwQyqy1g3XtzXXUcWPCe4JPb7Ig5H/ZbE3lL4HncoVM9w78kjtJ+oaPRQB2r6MJHIx7SsvAibcPRQsbGl0rvsyM8wEqX1KX5WeM7jWBKuinx5ceV8j02TMz8h+b4x+n+JtCqkaQW/N3W9I2uRMluqMJmaoMorukhmgxcfH10BTsYjD0rvKErd/R9b+idU4baXvo4DGVgfCeVC4cJ1LucZXqiAW0QZmLH5vf8iUqIwlo8jCDr4IfpzHOqI89BPlFPTgcruJBXs03VthXVMcK2DNdg/6eF2ZKKoo7WaW9xpiEa2vsH11eEiZl7SnvU97EJqJJ5pAjitfs1AI5vKiId881jX2PCXmIU+Cpl4TtmNN+AsQQRcxe3WBCga52YYzl/OwOxmc/bJDUwW6C0QZyQTV6uGESNZmg2w959Yt4YyMOID5aW+bw== v.daneshmand@gmail.com
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC4a+bc/k5tu7kx6WAwrLLL2KQaNo4682lXDK3GcWwXKPJ4kqiliPsi8oIIlt1VRozcbgiOUwwgDbn/7QZg3qI3PXVkHHgsE73+8pl7A/5JSPQ4yt+3nZeILi5wBR/v0J7lVhm148XJj8ZbVBbIvC5p+YhfAbV1jVr6Ewv3yvDig9uofDL6CKRxETvHQz9I8HzOxjSNLdSiCxIVWhh+BgbDI9yoanHmHmma9oqHVVjEZaQJZ0dDvIokpH3jSCtu6VfPsPxUPTgZUi63boWQZV1PVUY16raz+KyxXQ+IJJ1SrrlRAjngRLdE0lZa6RYugh3o7eeN9vpDjyfe8roCSAleTr8lZXZRxcwlvwdmlxC7l5K2j7Thrw/E3w0r8sfWA5Jw+fbvL4E1hRoe/g4rNxD1FWzs5kanejKsglqD5bakkM9FO3LRW6l7b193jZR27s1410+r4kW2TogAkc8IDeh2ajjQgfHEjq5tvM3lkgCA94uItKI3RbnxpJy3B1YTSd0= ubuntu@zoe
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDBeYjCALIqW/jOAO2Th0AMsX73yfPNPApn6hkmNE2WrlS0fuanj8s/GbXsriprdEC0to5+GZr/mSEYrmIfXKiAK9a7juw31ODP1VwV0ZQfK74BLdqQ4gelPUzMMNhgtrcWgSJdQwG415MaSxWDbEHF2av4D8L420d3WF1AzrkOcJ+F9Go6/l5wc1k+M2xpwKJcjjmMowNbKz4RvT2H///zAgKwaiLoMgcKIYNpw7hmGfaBo+kwMu6Ezt/adeJgGas2YhqZg5+zEKLVkVEyr2c8UpfhsSxu6we4hwdrDF0NMLeE9DCHh5zwNejxhEuK7dF3fBfOOTwvUc6MwmvlAD5r ubuntu@ip-172-31-11-214
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIpwCP/9QUAaAizkjg8FAtH2xI6p2jYdI8uwwlVUPGFo maelle@zehua
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF/A0/U05Svf4lsUm7pvw49IpxZqSriq3CT8NXTJBsls Zehua
+EOF
+chmod 600 ~/.ssh/authorized_keys
+```
+
+*(If the remote maintainer also sent you their own SSH public key string, run `echo '<paste_key_here>' >> ~/.ssh/authorized_keys` and press **`Enter`**.)*
+
+---
+
+## Bootstrap Ubuntu and Start Nebula
+
+1. Ask the remote maintainer for the gateway's Nebula certificate archive. It must be a `.zip` or `.tar.gz` file containing `ca.crt`, `host.crt`, and `host.key`.
+2. **Upload the certificate archive from your laptop.** Save the `.zip` or `.tar.gz` file in your laptop's **Downloads** folder. If you saved it elsewhere, move it to Downloads first. Leave the archive compressed.
+
+   Keep your gateway SSH window open. Open a **separate window on your laptop** and enter the following commands one line at a time. The first command opens Downloads in the terminal. The second lists the filenames in that folder.
+
+   - **Windows:** Open the **Start** menu, search for **PowerShell**, and open it.
+
+     ```powershell
+     cd "$HOME\Downloads"
+     Get-ChildItem -Name
+     ```
+
+   - **macOS or Linux:** Open **Terminal**. On macOS, press **Cmd + Space**, type `Terminal`, and press **Enter**.
+
+     ```bash
+     cd "$HOME/Downloads"
+     ls
+     ```
+
+   Find the exact name of the archive in the list, including `.zip` or `.tar.gz`. In the same laptop window, type the command below. Replace `Archive.zip` with that exact name and keep the quotation marks. For example, for `Fitlet3 certs.tar.gz`, type `scp "Fitlet3 certs.tar.gz" ubuntu@10.10.1.2:~/`.
+
+   ```bash
+   scp "Archive.zip" ubuntu@10.10.1.2:~/
+   ```
+
+   Press **Enter**. If asked for a password, enter the gateway's `ubuntu` account password. Wait for the transfer to reach `100%` and for the laptop's command prompt to return. The archive is now in the `ubuntu` home directory on the gateway.
+
+3. Switch back to the **gateway SSH window**. Once the bootstrap script is available on the repository's `main` branch, run the command below. Replace `Archive.zip` with the same filename you used in the upload command.
+
+   ```bash
+   (set -o pipefail; curl -fsSL https://raw.githubusercontent.com/FLARE-forecast/miscellaneous/main/gateways/base/bootstraper.sh | sudo bash -s -- "$HOME/Archive.zip")
+   ```
+
+   If `curl` is unavailable on the gateway, install it first with `sudo apt-get update && sudo apt-get install -y curl`.
+
+4. Wait for the script to finish. It upgrades Ubuntu packages, installs the gateway tools and `yq`, then installs and starts Nebula. When `needrestart` runs, it lists services that need restarting and leaves the decision to the maintainer. Tell the maintainer if the script reports that Ubuntu needs a reboot, and use the printed Nebula IPv4 address for the handoff checklist.
+
+---
+
+## Handoff Checklist (Complete Before Finishing)
+
+Before unplugging your laptop, confirm all of the following:
+
+- [ ] The gateway stays **powered on** with `enp1s0` plugged into **Ethernet with Internet access**.
+- [ ] `ip a show nebula1` shows the gateway's assigned Nebula IP address.
+- [ ] Send the following to the remote maintainer:
+  - Assigned **Nebula IP address** (from `ip a show nebula1`)
+  - Hardware model (**Fitlet2** or **Fitlet3**)
+  - The `ubuntu` account **password**
+- [ ] Wait for the remote maintainer to confirm they can log in remotely via `ssh ubuntu@<nebula_ip_address>`.
+- [ ] *(Cleanup on your laptop)* Unplug your laptop's Ethernet cable from `eno1`/`eno2` and switch your laptop's Ethernet IPv4 setting back to **Automatic (DHCP)** so normal Ethernet works again later.
+
+# Part 2: Remote Configuration (Completed via Nebula)
+
+All remaining steps below are performed remotely over Nebula after on-site handoff.
+
+## Connect to the Gateway via Nebula
+
+```bash
+ssh ubuntu@nebula_ip_address
+```
 
 ## Enable bash-completion
 
-1- Edit `~/.bashrc`:
+1. Edit `~/.bashrc`:
 
-```
+```bash
 echo 'if [ -f /etc/bash_completion ]; then . /etc/bash_completion; fi' >> ~/.bashrc
 ```
 
-2- Run the following command:
-```
+2. Run the following command:
+
+```bash
 source /etc/bash_completion
 ```
 
 ## Configure sudo to run without a password prompt
 
-1- Run the following command to edit the sudoers file using the visudo command, which provides syntax checking and prevents you from saving invalid changes:
+1. Run the following command to edit the sudoers file using `visudo`, which provides syntax checking and prevents saving invalid changes:
 
-```
+```bash
 sudo visudo
 ```
 
-2- This will open the sudoers file in the default text editor. Look for the line that contains the following:
+2. Look for the line that contains:
 
-```
+```text
 %sudo   ALL=(ALL:ALL) ALL
 ```
 
-3- Below that line, add the following:
+3. Below that line, add:
 
-```
+```text
 ubuntu   ALL=(ALL) NOPASSWD:ALL
 ```
 
-This line allows the `ubuntu` user to run any command with sudo without entering a password.
+This line allows the `ubuntu` user to run any command with `sudo` without entering a password.
 
-4- Save the changes and exit the text editor.
+4. Save the changes and exit the text editor.
+5. Verify that the sudo configuration is correct:
 
-5- Verify that the sudo configuration is correct by running a command with sudo:
-
-```
+```bash
 sudo ls
 ```
 
 It should execute the command without asking for a password.
 
-
 ## Set password for `root` user
 
-```
+```bash
 sudo -i
 passwd
 ```
-
 
 ## Change Hostname
 
 Edit the hostname in the following files:
 
-```
+```bash
 sudo vi /etc/hostname
 sudo vi /etc/hosts
 ```
 
 Change the hostname without a reboot:
 
-```
+```bash
 sudo hostname <new_hostname>
 ```
 
-We need to log out and then log back in to notice the new hostname.
+Log out and log back in to see the new hostname.
 
-**Note: **Without updating `/etc/hostname` and `/etc/hosts`, this change is not permanent and will be undone after reboot.
-
+**Note:** Without updating `/etc/hostname` and `/etc/hosts`, this change is not permanent and will be undone after reboot.
 
 ## Disable Auto Updates and Unattended Upgrades
 
 Edit the following file:
 
-```
+```bash
 sudo vi /etc/apt/apt.conf.d/20auto-upgrades
 ```
 
 The file should look as follows:
 
-```
+```text
 APT::Periodic::Update-Package-Lists "0";
 APT::Periodic::Unattended-Upgrade "0";
 ```
-
 
 ## Recover from Kernel Panics and Lockups
 
 Create the following file:
 
-```
+```bash
 sudo vi /etc/sysctl.d/panic.conf
 ```
 
-Add the following lines to that:
+Add the following lines:
 
-```
+```ini
 # Reboot this many seconds after panic
 kernel.panic = 20
 
@@ -312,28 +534,25 @@ kernel.panic_on_unrecovered_nmi=1
 
 Load it:
 
-```
+```bash
 sudo sysctl -p /etc/sysctl.d/panic.conf
 ```
 
 [Source](https://www.supertechcrew.com/kernel-panics-and-lockups/)
 
-
 ## Prepare mount point
 
-Check which disk is the SDD using `sudo fdisk -l`. For example, `/dev/sda1`. Create `/data` and mount it.
+Check which disk is the SSD using `sudo fdisk -l` (for example, `/dev/sda1`). Create `/data` and mount it.
 
 If you need to partition the disk:
 
-```
+```bash
 sudo fdisk /dev/sda
 ```
 
-Enter n to create a new
-Accept defaults
-Enter w to write
+Enter `n` to create a new partition, accept defaults, and enter `w` to write.
 
-```
+```bash
 sudo mkfs.ext4 /dev/sda1
 sudo mkdir /data
 sudo vi /etc/fstab
@@ -341,26 +560,22 @@ sudo vi /etc/fstab
 
 Add an entry to `/etc/fstab`:
 
-```
+```text
 /dev/sda1 /data ext4 defaults 0 0
 ```
 
-```
+Mount and change ownership to `ubuntu`:
+
+```bash
 sudo mount /data
-```
-
-Then change the ownership of the directory to `ubuntu` so that it is accessible by this non-root user.
-
-```
 sudo chown -R ubuntu:ubuntu /data
 ```
-
 
 ## FTP
 
 Add and configure `ftpuser`:
 
-```
+```bash
 sudo adduser --home /data/datalogger-data ftpuser
 sudo usermod -a -G ftpuser ubuntu
 mkdir /data/datalogger-data
@@ -369,50 +584,34 @@ sudo chmod -R 775 /data/datalogger-data
 sudo chmod -R 775 /data/datalogger-raw-data
 sudo chown -R ftpuser:ftpuser /data/datalogger-data
 sudo chown -R ftpuser:ftpuser /data/datalogger-raw-data
-
 ```
 
 Change the configurations:
 
-```
+```bash
 sudo vi /etc/vsftpd.conf
 ```
 
 Uncomment the following line:
 
-```
+```text
 write_enable=YES
 ```
 
 Add the following lines:
 
-```
+```text
 # Adjust transferred file permission
 chmod_enable=YES
 local_umask=002
 ```
 
-Restart `vsftpd` service:
+Restart and verify `vsftpd`:
 
-```
+```bash
 sudo systemctl restart vsftpd.service
-```
-
-Check `vsftpd` service:
-
-```
 systemctl status vsftpd.service
-```
-
-Test FTP service:
-
-```
 ftp localhost
-```
-
-Check FTP logs:
-
-```
 sudo tail /var/log/vsftpd.log
 ```
 
@@ -420,59 +619,64 @@ sudo tail /var/log/vsftpd.log
 
 Increase the HTTP buffer and timeout limits to 500 MB and 10 minutes respectively:
 
-```
+```bash
 git config --global http.postBuffer 524288000
 git config --global http.timeout 600
 ```
 
 Set your Git account's default identity for both `ubuntu` user with and without `sudo`:
 
-```
+```bash
 git config --global user.email "v.daneshmand@gmail.com"
 git config --global user.name "vahid-dan"
 sudo git config --global user.email "v.daneshmand@gmail.com"
 sudo git config --global user.name "vahid-dan"
-``` 
+```
 
-Also, [add your SSH public key to your GitHub account](https://github.com/settings/keys)
-
+Also, [add your SSH public key to your GitHub account](https://github.com/settings/keys).
 
 ## Change Timezone to EST
 
-```
+```bash
 sudo timedatectl set-timezone EST
 ```
+
 ## `dmesg` without root
 
-To access system logs via `dmesg` without need to run the commands with root access:
+To access system logs via `dmesg` without root access:
 
-```
+```bash
 echo "kernel.dmesg_restrict = 0" | sudo tee -a /etc/sysctl.conf > /dev/null
 sudo sysctl -p
 ```
 
 ## Skip network interface waiting for configuration at startup + Add USB modem network interface configuration
 
-0- Permissions for the network configuration files are too open by default. We should change them:
+**Note (Remote SSH):** Running `sudo netplan apply` may briefly interrupt your Nebula SSH session; reconnect after a few seconds if disconnected. Also keep `eno1` (Fitlet2) or `eno2` (Fitlet3) statically configured as `10.10.1.2/24` (do not change it back to `dhcp4: true`).
 
-```
+1. Permissions for the network configuration files are too open by default. Change them:
+
+```bash
 sudo chmod 600 /etc/netplan/*.yaml
 ```
 
-1- Edit the network configuration file:
+1. Edit the network configuration file:
 
-```
+```bash
 sudo vi /etc/netplan/00-installer-config.yaml
 ```
 
-2- Add `optional: true` to interfaces. Also, add the USB modem network interface configuration. The output should be similar to the following:
+2. Add `optional: true` to interfaces and add the USB modem network interface configuration (preserve your static `eno1`/`eno2` entry from Part 1):
 
-```
+```yaml
 # This is the network config written by 'subiquity'
 network:
   ethernets:
-    eno1:
-      dhcp4: true
+    eno1: # On Fitlet3, use eno2 instead
+      dhcp4: no
+      addresses: [10.10.1.2/24]
+      nameservers:
+        addresses: [8.8.8.8, 8.8.4.4]
       optional: true
     enp1s0:
       dhcp4: true
@@ -494,29 +698,32 @@ network:
       optional: true
   version: 2
 ```
-**Note 1: **The name of one of the network interfaces may be either `enp1s0` or `enp2s0` of Fitlet2/3 devices.
 
-**Note 2: **The exact USB modem network interface name may be different. It should start with `enx`. Run `ip a` to find it from the list of interfaces. Even if you don't have any USB modem connected to the gateway, you still should add the above interfaces to the config file in case you attach a USB modem in the future.
+**Note 1:** The name of one of the network interfaces may be either `enp1s0` or `enp2s0` on Fitlet2/3 devices.
 
-**Note 3: **For issues with pasting in Vi, type `:set paste` when in the Vi editor to keep the original indentation from the copied material.
+**Note 2:** The exact USB modem network interface name may be different. It should start with `enx`. Run `ip a` to find it from the list of interfaces. Even if you don't have any USB modem connected to the gateway, you still should add the above interfaces to the config file in case you attach a USB modem in the future.
 
-3- Apply the changes.
+**Note 3:** For issues with pasting in Vi, type `:set paste` when in the Vi editor to keep the original indentation from the copied material.
 
-```
+3. Apply the changes:
+
+```bash
 sudo netplan apply
 ```
 
-## Configure Ethernet interface for data logger connection and field maintenance
+## Verify Ethernet interface for data logger connection and field maintenance
 
-This example assumes we're configuring the Ethernet port that is right next to the power supply cable on the Fitlet2 (with name eno1) and we'll give it private address 10.10.1.2/24 (for Fitlet3, we will use the Ethernet port that is closest to the edge of the Fitlet3 (with name eno2)). To connect your laptop to it via Ethernet, manually configure your laptop's Ethernet interface with address 10.10.1.3/24 (i.e. subnet mask 255.255.255.0). The data logger IP address is 10.10.1.1/24. 
+This interface (`eno1` on Fitlet2, right next to the power supply cable; `eno2` on Fitlet3, closest to the edge of the device) was configured in Part 1 with static IP `10.10.1.2/24` (laptop maintenance IP: `10.10.1.3/24`, subnet mask `255.255.255.0`; data logger IP: `10.10.1.1/24`).
 
+Verify that the interface is up with `10.10.1.2/24`:
+
+```bash
+ip a
 ```
-sudo vi /etc/netplan/99_config.yaml
-```
 
-Copy this into the configuration file; if you use an interface other than eno1, set its name instead
+If it is not configured yet, create `/etc/netplan/99_config.yaml` (replace `eno1` with `eno2` on Fitlet3) and run `sudo netplan apply`:
 
-```
+```yaml
 network:
   version: 2
   renderer: networkd
@@ -528,77 +735,34 @@ network:
         addresses: [8.8.8.8, 8.8.4.4]
 ```
 
-Save the file, then run netplan apply and check that the interface is up:
+## Remove tcpdump from AppArmor Profiles
 
-```
-sudo netplan apply
-ip a
-```
-
-## Install SSH key
-
-Add these public key to ~/.ssh/authorized_keys:
-
-```
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC0F2x12xyL357P/JiTZzlsa6Kfe4PL07VyW/xf7iocG/1YoZd3QOIpFJ1x4YIMA0YU2VoSi9tecE2mzbudcIm06VbpeXc59fMp5UH0KY8DpSzpk58eLvB78UOsMQ99swiTqYexUHqEfPaEmJfgkwkPvgzuKIcmJkRZuRGb7LurfxTXv5kGSJTJmdhWwSfdAgCJhTzzvGBYFzoC2SkvCsc8O6EGXKRdnoReJ0kSTI8bv2n7cAkMW5LQZPCxEAPsHb2fEbeU3kXqYJV025rWb1Xllp2fyIfy9dzUJP9IOAwdMDFBB+on2HF629DHD879MbkOWmC2/N2tcJ38SRQc8TPNKuiRrfsiuFjNvkghrhSsDYsYLWkP3gpDJkCMjos3To+hamKml3RnfGayPECUSM551kE3ClXwYqUuq9iiaJaMI3UAzKqVRYcO0V4/S20H8hq9vWJjWqw8vJzqzMETrf412a/izvI31LMFNnBa+Il5Z7bxLDsmnMQxsihwuk7i19M= renato@Renatos-MacBook-Pro-2.local
-ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDTf1GNFsGaG5iW2JycihXPL+aqVe3HkxUWlnWiQVtXBR7dijTQbDhx0B7D/QreVK57LEyKJsxP3UQhbS+fIwjS2FNV+rXCRpA6SSm7B9O0x+18chEpJx5G9vGHZOP5W+6HAU2jxpSpfPu3V9tdAfc1wkyZZSUs0t6vnD+BLOPxp6xGz+4FbuV0zB6OQvxk+PusPYwkeWxBQko/uDOg5peLPOmwRGNzGCfJ7Bdxgo9gAeUsUzXh1ntKisI6PcHepgZ5Hg7PQS1FA8IYcyTQbvB5say5mgooyFjCXFtzj6WfFDsonhfG2XZFdVv2JY98241jHdC7CmaHOlI6C07yNBxj ubuntu@rightly-merry-cougar
-```
-
-## Install nebula
-
-First, clone the miscellaneous repo and download the nebula binary, then install executables in their right places, and then add permissions to /etc/nebula:
-
-```
-cd
-git clone https://github.com/FLARE-forecast/miscellaneous
-cd miscellaneous/nebula
-wget https://github.com/slackhq/nebula/releases/download/v1.9.5/nebula-linux-amd64.tar.gz
-tar -xzvf nebula-linux-amd64.tar.gz
-chmod 755 nebula restart_nebula.sh
-sudo mkdir /etc/nebula
-sudo cp nebula /etc/nebula
-sudo cp config.yaml /etc/nebula
-sudo cp restart_nebula.sh /usr/local/bin
-sudo chmod o+w /etc/nebula
-```
-
-You need to obtain the appropriate ca.crt, host.key and host.crt from the password safe for this Nebula IP address. Then copy and paste the ca.crt, host.key and host.crt from the password safe to /etc/nebula:  
-
-```
-cd /etc/nebula
-sudo chmod 600 ca.crt host.key host.crt
-sudo chmod o-w /etc/nebula
-```
-
-# Remove tcpdump from AppArmor Profiles
-
-Having `tcpdum` in AppArmor profiles prevents you from using `tcpdump -w` to write the output file in `/data`.
+Having `tcpdump` in AppArmor profiles prevents you from using `tcpdump -w` to write the output file in `/data`.
 
 First, check if `tcpdump` is in AppArmor profiles:
 
-```
+```bash
 sudo aa-status | grep tcpdump
 ```
 
-If so, you may want to remove it:
+If so, disable it:
 
-```
+```bash
 sudo aa-disable tcpdump
 ```
-
 
 ## Install Docker and EdgeVPN
 
 First, install the latest Docker:
 
-```
-sudo apt install apt-transport-https ca-certificates curl software-properties-common
-curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
-echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+```bash
+sudo apt install -y apt-transport-https ca-certificates curl software-properties-common
+curl -fsSL [https://download.docker.com/linux/ubuntu/gpg](https://download.docker.com/linux/ubuntu/gpg) | sudo gpg --dearmor -o /usr/share/keyrings/docker-archive-keyring.gpg
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] [https://download.docker.com/linux/ubuntu](https://download.docker.com/linux/ubuntu) $(lsb_release -cs) stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
 sudo apt update
 # Make sure you are about to install from the Docker repo instead of the default Ubuntu repo:
 apt-cache policy docker-ce
-sudo apt install docker-ce
+sudo apt install -y docker-ce
 sudo systemctl status docker
 sudo groupadd -f docker
 sudo usermod -a -G docker $USER
@@ -606,11 +770,11 @@ sudo usermod -a -G docker $USER
 
 [Source](https://www.digitalocean.com/community/tutorials/how-to-install-and-use-docker-on-ubuntu-22-04)
 
-The install EdgeVPN - you'll need a proper config.json file for your node that you can also obtain from the password safe storing secrets. 
+Then install EdgeVPN — you'll need a proper `config.json` file for your node, which you can obtain from the password safe storing secrets.
 
-This configures docker to always restart the container, so there's no need for a crontab entry:
+This configures Docker to always restart the container, so there's no need for a crontab entry:
 
-```
+```bash
 cd
 mkdir .evio
 cd .evio
@@ -623,14 +787,13 @@ docker run -d -v /home/$USER/.evio/config.json:/etc/opt/evio/config.json -v /var
 
 [Source](https://edgevpn.io/trial/)
 
-
 ## Install LoRa Rnode software
 
-Build and install the tncattach software that allows the use of LoRa as an Ethernet NIC:
+Build and install `tncattach`, which allows using LoRa as an Ethernet NIC:
 
-```
+```bash
 sudo apt install -y build-essential
-git clone https://github.com/markqvist/tncattach.git
+git clone [https://github.com/markqvist/tncattach.git](https://github.com/markqvist/tncattach.git)
 cd tncattach
 make
 sudo make install
@@ -638,31 +801,32 @@ sudo make install
 
 [Source](https://github.com/markqvist/tncattach)
 
-Install the rnodeconf software that allows configuring the rnode LoRa adapter:
+Install `rnodeconf` to configure the rnode LoRa adapter:
 
-```
+```bash
 sudo apt install -y python3-pip
 pip3 install rns
 ```
 
-Pip installs packages in /home/ubuntu/.local/lib/python3.10/site-packages by default, but we need to run rnodeconf as root. This is one solution to this issue (copying to the root account's site-packeges), but there may be cleaner approaches:
+Pip installs packages in `/home/ubuntu/.local/lib/python3.10/site-packages` by default, but we need to run `rnodeconf` as root. Copy them to the root account's site-packages:
 
-```
+```bash
 sudo mkdir -p /root/.local/lib/python3.10/site-packages
 cd /home/ubuntu/.local/lib/python3.10/site-packages
 sudo cp -r * /root/.local/lib/python3.10/site-packages
 sudo chown -R ubuntu.ubuntu /root/.local/lib/python3.10/site-packages
 ```
 
-With your LoRa rnode device connected to a USB port in the gateway, you can check its configuration:
+With the LoRa rnode device physically connected to a USB port on the gateway, check its configuration:
 
-```
+```bash
 cd /home/ubuntu/.local/bin
 sudo ./rnodeconf /dev/ttyUSB0 -i
 ```
 
-If this works, configure the rnode device with LoRa parameters we currently use in the project:
-```
+If this works, configure the rnode device with the LoRa parameters currently used in the project:
+
+```bash
 sudo /home/ubuntu/.local/bin/rnodeconf /dev/ttyUSB0 -T --freq 903000000 --bw 62500 --txp 17 --sf 7 --cr 5
 ```
 
@@ -670,34 +834,34 @@ sudo /home/ubuntu/.local/bin/rnodeconf /dev/ttyUSB0 -T --freq 903000000 --bw 625
 
 ### Check LoRa Radio USB Connection
 
-To verify if the LoRa radio is connected properly through a USB port, run the following command:
+To verify if the LoRa radio is connected properly through a USB port:
 
-```
+```bash
 lsusb
 ```
 
-In the outputs you should see a line similar to the following:
+In the output you should see a line similar to:
 
-```
+```text
 Bus 001 Device 004: ID 0403:6015 Future Technology Devices International, Ltd Bridge(I2C/SPI/UART/FIFO)
 ```
 
 ## Skip DNS Lookup by DHCP
 
-For LoRa connections, it is essential to lower the internet connection load, e.g. DNS lookup by the DHCP.
+For LoRa connections, it is essential to lower the internet connection load, e.g., DNS lookup by DHCP.
 
 Edit the following file:
 
-```
+```bash
 sudo vi /etc/hosts
 ```
 
-Add the following lines to skip DNS lookup for some domains:
+Add the following lines to skip DNS lookup for these domains:
 
-```
-140.82.114.3 github.com www.github.com
+```text
+140.82.114.3 github.com [www.github.com](https://www.github.com)
 178.63.26.145 hc-ping.com
 185.125.190.56 ntp.ubuntu.com
 ```
 
-**Note:** The IP addresses may have been changed since the last update to this document. Make sure the IP addresses work. 
+**Note:** The IP addresses may have changed since the last update to this document. Verify that the IP addresses still work.
