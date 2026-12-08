@@ -412,16 +412,18 @@ curl -fsSL https://raw.githubusercontent.com/FLARE-forecast/miscellaneous/main/g
 sudo bash configurer.sh --check
 ```
 
-Run the configuration after reviewing the check output. Replace the example Git name and email with the values for your deployment. The current hostname is used unless you supply `--hostname`.
+For initial setup, run the command below from an interactive SSH terminal. Replace the example Git name and email with the values for your deployment. The first `sudo` command may ask for the `ubuntu` account password. The current hostname is used unless you supply `--hostname`.
 
 ```bash
 sudo bash configurer.sh --apply \
   --git-name "Your Name" \
-  --git-email "you@example.org"
+  --git-email "you@example.org" \
+  --set-passwords
 ```
 
 - **Data disk.** The script reuses the existing ext4 filesystem and preserves its contents and Git working trees. If `/data` is neither mounted nor listed in `/etc/fstab`, identify the existing data partition with `lsblk -f` and add `--data-device /dev/sda1` to the command, substituting the actual partition. The script rejects devices on the system disk. Use the manual partitioning steps below only for a blank data disk.
-- **Passwords and GitHub.** Add `--set-passwords` to enter the `root` and `ftpuser` passwords interactively. Use `--prepare-github-key` if the gateway needs a key pair, then register its public key with the intended GitHub account. Confirm an actual FTP upload after connecting the data logger.
+- **Sudo and passwords.** The script installs and validates the passwordless sudo rule for the `ubuntu` account. `--set-passwords` prompts for the `root` account password and then the `ftpuser` password. Use the FTP password configured on the data logger. Omit the option to preserve existing passwords. Confirm an actual FTP upload after connecting the data logger.
+- **GitHub.** Use `--prepare-github-key` if the gateway needs a key pair, then register the public key with the intended GitHub account.
 - **Network.** The script validates and saves the Netplan configuration. Add `--activate-network` to apply it immediately with timed rollback. When prompted, verify a second Nebula SSH connection before typing `KEEP`. Use `--logger-interface` if the logger port cannot be detected.
 - **LoRa and EdgeVPN.** The script installs the LoRa tools. Add `--configure-radio /dev/ttyUSB0` after attaching the RNode, using the actual serial device. Use `--pin-lora-hosts` if the site needs the fixed host mappings. Legacy EdgeVPN is opt-in with `--edgevpn-config FILE`.
 
@@ -443,40 +445,20 @@ source /etc/bash_completion
 
 ## Configure sudo to run without a password prompt
 
-1. Run the following command to edit the sudoers file using `visudo`, which provides syntax checking and prevents saving invalid changes:
+Run the Part 2 script to configure passwordless sudo for the `ubuntu` account. The script validates the sudoers rule with `visudo` and tests it with cached credentials disabled. From an SSH terminal logged in as `ubuntu`, run the following command to verify the rule again. A successful command returns without prompting.
 
 ```bash
-sudo visudo
+sudo -n -k /usr/bin/true
 ```
 
-2. Look for the line that contains:
-
-```text
-%sudo   ALL=(ALL:ALL) ALL
-```
-
-3. Below that line, add:
-
-```text
-ubuntu   ALL=(ALL) NOPASSWD:ALL
-```
-
-This line allows the `ubuntu` user to run any command with `sudo` without entering a password.
-
-4. Save the changes and exit the text editor.
-5. Verify that the sudo configuration is correct:
-
-```bash
-sudo ls
-```
-
-It should execute the command without asking for a password.
+This rule applies to commands run with `sudo` from the `ubuntu` account. The `root` account has its own password setting.
 
 ## Set password for `root` user
 
+The script prompts for the `root` password when run with `--set-passwords`. To set only this password from an interactive terminal, run the following command.
+
 ```bash
-sudo -i
-passwd
+sudo passwd root
 ```
 
 ## Change Hostname
@@ -596,6 +578,12 @@ sudo chown -R ubuntu:ubuntu /data
 ```
 
 ## FTP
+
+For a gateway configured with the Part 2 script, set or restore only the FTP user's password with the command below. Enter the password configured on the data logger.
+
+```bash
+sudo passwd ftpuser
+```
 
 Add and configure `ftpuser`:
 
