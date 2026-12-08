@@ -403,6 +403,30 @@ All remaining steps below are performed remotely over Nebula after on-site hando
 ssh ubuntu@nebula_ip_address
 ```
 
+## Run the Part 2 configuration script
+
+Run [the Part 2 script](https://github.com/FLARE-forecast/miscellaneous/blob/main/gateways/base/configurer.sh) on the Ubuntu 22.04 amd64 gateway after completing Part 1 and connecting over Nebula. Start with the read-only check.
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/FLARE-forecast/miscellaneous/main/gateways/base/configurer.sh -o configurer.sh
+sudo bash configurer.sh --check
+```
+
+Run the configuration after reviewing the check output. Replace the example Git name and email with the values for your deployment. The current hostname is used unless you supply `--hostname`.
+
+```bash
+sudo bash configurer.sh --apply \
+  --git-name "Your Name" \
+  --git-email "you@example.org"
+```
+
+- **Data disk.** The script reuses the existing ext4 filesystem and preserves its contents and Git working trees. If `/data` is neither mounted nor listed in `/etc/fstab`, identify the existing data partition with `lsblk -f` and add `--data-device /dev/sda1` to the command, substituting the actual partition. The script rejects devices on the system disk. Use the manual partitioning steps below only for a blank data disk.
+- **Passwords and GitHub.** Add `--set-passwords` to enter the `root` and `ftpuser` passwords interactively. Use `--prepare-github-key` if the gateway needs a key pair, then register its public key with the intended GitHub account. Confirm an actual FTP upload after connecting the data logger.
+- **Network.** The script validates and saves the Netplan configuration. Add `--activate-network` to apply it immediately with timed rollback. When prompted, verify a second Nebula SSH connection before typing `KEEP`. Use `--logger-interface` if the logger port cannot be detected.
+- **LoRa and EdgeVPN.** The script installs the LoRa tools. Add `--configure-radio /dev/ttyUSB0` after attaching the RNode, using the actual serial device. Use `--pin-lora-hosts` if the site needs the fixed host mappings. Legacy EdgeVPN is opt-in with `--edgevpn-config FILE`.
+
+Run `bash configurer.sh --help` for the full option list. The manual instructions below cover individual steps and site-specific troubleshooting.
+
 ## Enable bash-completion
 
 1. Edit `~/.bashrc`:
