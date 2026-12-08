@@ -548,6 +548,8 @@ sudo sysctl -p /etc/sysctl.d/panic.conf
 
 ## Prepare mount point
 
+When replacing a failed OS SD card, inspect the separate data disk before partitioning, formatting, or changing directory ownership. See the [data recovery handoff](#continue-with-flare-deployment-and-initializer).
+
 Check which disk is the SSD using `sudo fdisk -l` (for example, `/dev/sda1`). Create `/data` and mount it.
 
 If you need to partition the disk:
@@ -877,3 +879,18 @@ Add the following lines to skip DNS lookup for these domains:
 ```
 
 **Note:** The IP addresses may have changed since the last update to this document. Verify that the IP addresses still work.
+
+## Continue with FLARE deployment and initializer
+
+After Part 2, verify the data disk before running `initializer.sh`. An OS SD card failure can require reinstalling Ubuntu while leaving the gateway's separate SSD and its prior data intact.
+
+```bash
+lsblk -f
+findmnt --mountpoint /data
+sudo ls -la /data
+```
+
+If `findmnt` shows no mount at `/data`, identify and mount the original data filesystem before assessing its contents. An empty `/data` directory on the OS disk does not tell you whether the separate SSD contains data.
+
+- **Fresh data volume.** Continue with FLARE deployment once you confirm the volume has no prior data or repositories. Part 2 may have created an empty `/data/datalogger-data` directory. The initializer needs that path for a symbolic link. If the path is a real directory and you have confirmed it is empty, run `sudo rmdir -- /data/datalogger-data` before initializing. `rmdir` refuses to remove a nonempty directory. [Deploying FLARE-specific Code on Gateways](https://github.com/FLARE-forecast/flare-forecast.github.io/wiki/Edge-Gateways#run-initializer)
+- **Existing data or log repositories.** Back up the data and any unpushed changes. Record the current repository branches, the `/data/datalogger-data` symlink target, and the directory ownership and permissions. Review these before running the initializer. It can recreate the link, pull changes into existing Git working trees, and recursively change ownership and group write permissions. Preserve the existing repositories and configure only the missing components. [Initializer source](https://github.com/FLARE-forecast/miscellaneous/blob/main/gateways/base/initializer.sh)

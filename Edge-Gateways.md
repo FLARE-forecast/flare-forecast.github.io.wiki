@@ -94,7 +94,7 @@ reverse_ssh: # Maintains an SSH tunnel from the JS2 front VM to the gateway
   base_port: 61000                         # Base port for dynamic allocation
   remote_port: 22                          # Remote SSH port on the gateway
   localhost: localhost                     # Local hostname binding
-  server: 149.165.159.29                   # Remote server (JS2 front VM) IP
+  server: flarerevssh.faasr.io              # Reverse SSH server hostname
   user: ubuntu                             # SSH user on the remote server
   ServerAliveInterval: 30                  # Keep-alive message interval (seconds)
   ServerAliveCountMax: 3                   # Max missed keep-alives before disconnect
@@ -153,6 +153,9 @@ eddyflux_get_files: # Retrieves EddyFlux files via SSH
 ```
 
 ### Run Initializer
+
+When reinstalling Ubuntu after an OS SD card failure, inspect and back up any existing data, logs, or local Git changes on the mounted `/data` volume before running the initializer. Review its changes to links, working trees, and permissions in the [data recovery handoff](https://github.com/FLARE-forecast/flare-forecast.github.io/wiki/Gateway-Setup-Ubuntu-22.04-Server#continue-with-flare-deployment-and-initializer).
+
 Run the initializer to initialize the gateway based on the config file for the first time (e.g., changing hostname, setting up the reverse SSH connection, creating the Git local repos, creating necessary symbolic links, etc.). After that, there is no need to run this script:
 ```sh
 ~/miscellaneous/gateways/base/initializer.sh
